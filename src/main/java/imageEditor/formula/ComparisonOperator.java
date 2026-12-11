@@ -1,4 +1,4 @@
-package imageEditor.validation;
+package imageEditor.formula;
 
 public enum ComparisonOperator {
     LESS_THAN,

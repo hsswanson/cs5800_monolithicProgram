@@ -1,11 +1,6 @@
 package imageEditor.model;
 
-import imageEditor.formula.ClampOverflowMode;
-import imageEditor.formula.ColorChannel;
-import imageEditor.formula.CoordinateRange;
-import imageEditor.formula.Formula;
-import imageEditor.formula.RangeBoundary;
-import imageEditor.formula.RedChannel;
+import imageEditor.formula.*;
 import imageEditor.symja.FormulaTranslator;
 import imageEditor.symja.TranslatedExpression;
 import org.junit.jupiter.api.Test;
@@ -347,14 +342,12 @@ class ImageModelTest {
                     "coordinate",
                     new RangeBoundary(
                             "0",
-                            imageEditor.validation
-                                    .ComparisonOperator
+                            ComparisonOperator
                                     .GREATER_THAN_OR_EQUAL
                     ),
                     new RangeBoundary(
                             "imageWidth",
-                            imageEditor.validation
-                                    .ComparisonOperator
+                            ComparisonOperator
                                     .LESS_THAN
                     )
             );

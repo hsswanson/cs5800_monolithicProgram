@@ -1,12 +1,6 @@
-package imageEditor.model;
+package imageEditor.formula;
 
-import imageEditor.formula.ClampOverflowMode;
-import imageEditor.formula.ColorChannelFactory;
-import imageEditor.formula.CoordinateRange;
-import imageEditor.formula.Formula;
-import imageEditor.formula.RangeBoundary;
 import imageEditor.symja.FormulaTranslator;
-import imageEditor.validation.ComparisonOperator;
 
 import java.util.Objects;
 

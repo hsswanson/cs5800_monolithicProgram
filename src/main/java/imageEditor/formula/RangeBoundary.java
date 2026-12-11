@@ -4,7 +4,6 @@ import imageEditor.symja.FormulaTranslator;
 import imageEditor.symja.SymjaEvaluator;
 import imageEditor.symja.SymjaFormulaTranslator;
 import imageEditor.symja.TranslatedExpression;
-import imageEditor.validation.ComparisonOperator;
 
 import java.util.Objects;
 

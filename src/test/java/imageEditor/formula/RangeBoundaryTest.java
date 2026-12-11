@@ -2,7 +2,6 @@ package imageEditor.formula;
 
 import imageEditor.symja.SymjaEvaluator;
 import imageEditor.symja.SymjaFormulaTranslator;
-import imageEditor.validation.ComparisonOperator;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

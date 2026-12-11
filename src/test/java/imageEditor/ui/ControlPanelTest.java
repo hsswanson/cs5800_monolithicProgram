@@ -7,8 +7,7 @@ import imageEditor.formula.RangeBoundary;
 import imageEditor.formula.RedChannel;
 import imageEditor.symja.FormulaTranslator;
 import imageEditor.symja.TranslatedExpression;
-import imageEditor.validation.ComparisonOperator;
-import imageEditor.validation.ValidationResult;
+import imageEditor.formula.ComparisonOperator;
 import org.junit.jupiter.api.Test;
 
 import java.awt.Color;

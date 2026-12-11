@@ -4,7 +4,7 @@ import imageEditor.formula.Formula;
 import imageEditor.formula.FormulaEngine;
 import imageEditor.io.ImageLoader;
 import imageEditor.io.ImageSaver;
-import imageEditor.model.FormulaFactory;
+import imageEditor.formula.FormulaFactory;
 import imageEditor.model.ImageModel;
 import imageEditor.ui.ControlPanel;
 import imageEditor.ui.ControlPanelListener;

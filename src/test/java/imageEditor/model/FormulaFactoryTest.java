@@ -1,13 +1,9 @@
 package imageEditor.model;
 
-import imageEditor.formula.ClampOverflowMode;
-import imageEditor.formula.ColorChannelFactory;
-import imageEditor.formula.CoordinateRange;
-import imageEditor.formula.Formula;
-import imageEditor.formula.RedChannel;
+import imageEditor.formula.*;
 import imageEditor.symja.FormulaTranslator;
 import imageEditor.symja.TranslatedExpression;
-import imageEditor.validation.ComparisonOperator;
+import imageEditor.formula.ComparisonOperator;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
