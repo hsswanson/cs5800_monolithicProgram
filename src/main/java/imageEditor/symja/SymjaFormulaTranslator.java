@@ -1,5 +1,7 @@
 package imageEditor.symja;
 
+import java.util.Objects;
+
 public class SymjaFormulaTranslator
         implements FormulaTranslator {
 
@@ -7,18 +9,47 @@ public class SymjaFormulaTranslator
 
     public SymjaFormulaTranslator(
             SymjaEvaluator symjaEvaluator) {
-        this.symjaEvaluator = symjaEvaluator;
+
+        this.symjaEvaluator = Objects.requireNonNull(
+                symjaEvaluator,
+                "Symja evaluator cannot be null."
+        );
     }
 
     @Override
     public TranslatedExpression translate(
             String expression) {
-        return null; // TODO
+
+        if (!isValid(expression)) {
+            throw new IllegalArgumentException(
+                    "Invalid Symja expression: "
+                            + expression
+            );
+        }
+
+        return new TranslatedExpression(
+                expression,
+                symjaEvaluator
+        );
     }
 
     @Override
     public boolean isValid(
             String expression) {
-        return false; // TODO
+
+        if (expression == null
+                || expression.isBlank()) {
+            return false;
+        }
+
+        try {
+            Object parsedExpression =
+                    symjaEvaluator.parse(expression);
+
+            return parsedExpression != null;
+
+        } catch (RuntimeException exception) {
+            return false;
+        }
     }
 }

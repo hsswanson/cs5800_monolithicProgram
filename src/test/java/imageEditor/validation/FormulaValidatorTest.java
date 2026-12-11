@@ -7,7 +7,10 @@ import imageEditor.formula.Formula;
 import imageEditor.formula.RangeBoundary;
 import imageEditor.formula.RedChannel;
 import imageEditor.symja.FormulaTranslator;
+import imageEditor.symja.SymjaEvaluator;
 import imageEditor.symja.TranslatedExpression;
+
+
 import org.junit.jupiter.api.Test;
 
 import java.util.HashSet;
@@ -17,6 +20,7 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 class FormulaValidatorTest {
 
@@ -365,6 +369,88 @@ class FormulaValidatorTest {
         assertFalse(listener.invalidCalled);
     }
 
+    @Test
+    void acceptsValidMathematicalFunctions() {
+        FakeFormulaTranslator translator =
+                new FakeFormulaTranslator();
+
+        Formula formula =
+                createFormula(
+                        "Sin[x] + Sqrt[imageWidth]",
+                        "0",
+                        "imageWidth",
+                        "0",
+                        "imageHeight",
+                        translator
+                );
+
+        FormulaValidator validator =
+                createValidator(translator);
+
+        ValidationResult result =
+                validator.validate(formula);
+
+        assertTrue(result.isValid());
+    }
+
+    @Test
+    void reportsEveryInvalidFormula() {
+        FakeFormulaTranslator translator =
+                new FakeFormulaTranslator();
+
+        translator.markInvalid("invalidFormulaOne");
+        translator.markInvalid("invalidFormulaTwo");
+
+        Formula firstInvalidFormula =
+                createFormula(
+                        "invalidFormulaOne",
+                        "0",
+                        "imageWidth",
+                        "0",
+                        "imageHeight",
+                        translator
+                );
+
+        Formula secondInvalidFormula =
+                createFormula(
+                        "invalidFormulaTwo",
+                        "0",
+                        "imageWidth",
+                        "0",
+                        "imageHeight",
+                        translator
+                );
+
+        FormulaValidator validator =
+                createValidator(translator);
+
+        RecordingListener listener =
+                new RecordingListener();
+
+        validator.addListener(listener);
+
+        validator.validateAll(
+                List.of(
+                        firstInvalidFormula,
+                        secondInvalidFormula
+                )
+        );
+
+        assertFalse(listener.validCalled);
+        assertTrue(listener.invalidCalled);
+        assertEquals(2, listener.invalidResults.size());
+
+        assertSame(
+                firstInvalidFormula,
+                listener.invalidResults.get(0).getFormula()
+        );
+
+        assertSame(
+                secondInvalidFormula,
+                listener.invalidResults.get(1).getFormula()
+        );
+    }
+
     private FormulaValidator createValidator(
             FormulaTranslator translator) {
 
@@ -437,7 +523,7 @@ class FormulaValidatorTest {
         public TranslatedExpression translate(
                 String expression) {
 
-            return new TranslatedExpression(expression);
+            return new TranslatedExpression(expression, new SymjaEvaluator());
         }
 
         @Override

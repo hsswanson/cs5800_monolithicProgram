@@ -3,6 +3,7 @@ package imageEditor.formula;
 import imageEditor.symja.FormulaTranslator;
 import imageEditor.symja.TranslatedExpression;
 import imageEditor.validation.ComparisonOperator;
+import imageEditor.symja.SymjaEvaluator;
 
 import org.junit.jupiter.api.Test;
 
@@ -661,7 +662,7 @@ class FormulaEngineTest {
                     > function =
                     functions.get(expression);
 
-            return new TranslatedExpression(expression) {
+            return new TranslatedExpression(expression, new SymjaEvaluator()) {
                 @Override
                 public double evaluate(
                         EvaluationContext context) {
