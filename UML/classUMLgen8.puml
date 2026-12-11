@@ -1,0 +1,699 @@
+@startuml
+skinparam classAttributeIconSize 0
+left to right direction
+
+package "Application" {
+
+    class ImageEditorApplication {
+        + main(args: String[]): void
+    }
+
+    class ImageEditorController {
+        - controlPanel: ControlPanel
+        - imageModel: ImageModel
+        - formulaValidator: FormulaValidator
+        - formulaEngine: FormulaEngine
+        - previewPanel: ImagePreviewPanel
+        - imageLoader: ImageLoader
+        - imageSaver: ImageSaver
+        - formulaFactory: FormulaFactory
+
+        + createBackground(
+            width: int,
+            height: int,
+            color: Color
+        ): void
+
+        + loadImage(file: File): void
+        + addNewFormula(): void
+        + removeFormula(index: int): void
+        + reorderFormula(
+            oldIndex: int,
+            newIndex: int
+        ): void
+
+        + replaceFormula(
+            index: int,
+            formula: Formula
+        ): void
+
+        + formulasChanged(
+            formulas: List<Formula>
+        ): void
+
+        + formulasValid(
+            formulas: List<Formula>
+        ): void
+
+        + formulasInvalid(
+            results: List<ValidationResult>
+        ): void
+
+        + validateCurrentFormulas(): void
+        + savePreview(file: File): void
+    }
+}
+
+package "User Interface" {
+
+    interface ControlPanelListener {
+        + createBackgroundRequested(
+            width: int,
+            height: int,
+            color: Color
+        ): void
+
+        + loadImageRequested(file: File): void
+        + addFormulaRequested(): void
+        + removeFormulaRequested(index: int): void
+        + reorderFormulaRequested(
+            oldIndex: int,
+            newIndex: int
+        ): void
+
+        + replaceFormulaRequested(
+            index: int,
+            formula: Formula
+        ): void
+
+        + saveImageRequested(file: File): void
+    }
+
+    interface FormulaChangeListener {
+        + formulasChanged(
+            formulas: List<Formula>
+        ): void
+    }
+
+    class ImageEditorFrame {
+        - previewPanel: ImagePreviewPanel
+        - controlPanel: ControlPanel
+
+        + display(): void
+    }
+
+    class ImagePreviewPanel {
+        + updatePreview(image: BufferedImage): void
+        + displayImage(): void
+    }
+
+    class ControlPanel {
+        - formulaPanel: FormulaListPanel
+        - backgroundControls: BackgroundControls
+        - controlListeners: List<ControlPanelListener>
+        - saveEnabled: boolean
+
+        + addControlListener(
+            listener: ControlPanelListener
+        ): void
+
+        + addNewFormula(): void
+        + removeFormula(index: int): void
+        + reorderFormula(
+            oldIndex: int,
+            newIndex: int
+        ): void
+
+        + replaceFormula(
+            index: int,
+            formula: Formula
+        ): void
+
+        + requestPreviewUpdate(): void
+        + requestSave(): void
+
+        + highlightInvalidFormulas(
+            results: List<ValidationResult>
+        ): void
+
+        + setSaveEnabled(enabled: boolean): void
+    }
+
+    class FormulaListPanel {
+        - formulaRows: List<FormulaRow>
+        - changeListeners: List<FormulaChangeListener>
+
+        + addNewFormula(formula: Formula): void
+        + removeFormula(index: int): void
+        + reorderFormula(
+            oldIndex: int,
+            newIndex: int
+        ): void
+
+        + replaceFormula(
+            index: int,
+            formula: Formula
+        ): void
+
+        + getFormulas(): List<Formula>
+
+        + addChangeListener(
+            listener: FormulaChangeListener
+        ): void
+
+        + notifyFormulaChanges(): void
+
+        + highlightInvalidRows(
+            results: List<ValidationResult>
+        ): void
+    }
+
+    class FormulaRow {
+        - formula: Formula
+        - expressionField: TextField
+        - xRangeField: TextField
+        - yRangeField: TextField
+        - colorSelection: ComboBox<ColorChannel>
+        - clampButton: RadioButton
+        - moduloButton: RadioButton
+        - moveUpButton: Button
+        - moveDownButton: Button
+        - removeButton: Button
+        - colorChannelFactory: ColorChannelFactory
+        - highlighted: boolean
+
+        + updateFormulaFromFields(): Formula
+        + selectRedChannel(): void
+        + selectGreenChannel(): void
+        + selectBlueChannel(): void
+        + selectClampMode(): void
+        + selectModuloMode(): void
+        + moveUp(): void
+        + moveDown(): void
+        + remove(): void
+        + notifyChanged(): void
+        + highlightInvalid(): void
+        + clearHighlight(): void
+    }
+
+    class BackgroundControls {
+        + chooseBackgroundColor(): Color
+        + chooseImageFile(): File
+        + chooseSaveFile(): File
+    }
+}
+
+package "Image Model" {
+
+    class ImageModel {
+        - originalImage: BufferedImage
+        - previewImage: BufferedImage
+        - formulas: List<Formula>
+
+        + createBackground(
+            width: int,
+            height: int,
+            color: Color
+        ): void
+
+        + setOriginalImage(image: BufferedImage): void
+        + updatePreview(image: BufferedImage): void
+
+        + addNewFormula(formula: Formula): void
+        + removeFormula(index: int): void
+        + reorderFormula(
+            oldIndex: int,
+            newIndex: int
+        ): void
+
+        + replaceFormula(
+            index: int,
+            formula: Formula
+        ): void
+
+        + getOriginalImage(): BufferedImage
+        + getPreviewImage(): BufferedImage
+        + getImageWidth(): int
+        + getImageHeight(): int
+        + getFormulas(): List<Formula>
+    }
+
+    class FormulaFactory {
+        - colorChannelFactory: ColorChannelFactory
+
+        + createDefaultFormula(
+            imageWidth: int,
+            imageHeight: int
+        ): Formula
+    }
+}
+
+package "Formula Processing" {
+
+    class Formula {
+        - expressionText: String
+        - targetChannel: ColorChannel
+        - xRange: CoordinateRange
+        - yRange: CoordinateRange
+        - overflowMode: OverflowMode
+
+        + evaluate(
+            context: EvaluationContext
+        ): double
+
+        + isPixelInRange(
+            context: EvaluationContext
+        ): boolean
+    }
+
+    class CoordinateRange {
+        - coordinateName: String
+        - lowerBoundary: RangeBoundary
+        - upperBoundary: RangeBoundary
+
+        + contains(
+            value: double,
+            context: EvaluationContext
+        ): boolean
+    }
+
+    class RangeBoundary {
+        - expression: String
+        - operator: ComparisonOperator
+
+        + evaluate(
+            context: EvaluationContext
+        ): double
+
+        + isInclusive(): boolean
+    }
+
+    class EvaluationContext {
+        - x: int
+        - y: int
+        - imageWidth: int
+        - imageHeight: int
+
+        - initialRed: int
+        - initialGreen: int
+        - initialBlue: int
+
+        - currentRed: int
+        - currentGreen: int
+        - currentBlue: int
+
+        + getVariable(name: String): double
+
+        + getInitialValue(
+            channel: ColorChannel
+        ): int
+
+        + getCurrentValue(
+            channel: ColorChannel
+        ): int
+
+        + setCurrentValue(
+            channel: ColorChannel,
+            value: int
+        ): void
+    }
+
+    class FormulaEngine {
+        - formulaTranslator: FormulaTranslator
+
+        + applyFormulas(
+            originalImage: BufferedImage,
+            formulas: List<Formula>
+        ): BufferedImage
+
+        + evaluatePixel(
+            x: int,
+            y: int,
+            context: EvaluationContext,
+            formulas: List<Formula>
+        ): Color
+    }
+
+    abstract class OverflowMode {
+        + handle(value: double): int
+    }
+
+    class ClampOverflowMode {
+        + handle(value: double): int
+    }
+
+    class ModuloOverflowMode {
+        + handle(value: double): int
+    }
+
+    abstract class ColorChannel {
+        + getInitialValue(
+            context: EvaluationContext
+        ): int
+
+        + getCurrentValue(
+            context: EvaluationContext
+        ): int
+
+        + setCurrentValue(
+            context: EvaluationContext,
+            value: int
+        ): void
+    }
+
+    class RedChannel {
+        + getInitialValue(
+            context: EvaluationContext
+        ): int
+
+        + getCurrentValue(
+            context: EvaluationContext
+        ): int
+
+        + setCurrentValue(
+            context: EvaluationContext,
+            value: int
+        ): void
+    }
+
+    class GreenChannel {
+        + getInitialValue(
+            context: EvaluationContext
+        ): int
+
+        + getCurrentValue(
+            context: EvaluationContext
+        ): int
+
+        + setCurrentValue(
+            context: EvaluationContext,
+            value: int
+        ): void
+    }
+
+    class BlueChannel {
+        + getInitialValue(
+            context: EvaluationContext
+        ): int
+
+        + getCurrentValue(
+            context: EvaluationContext
+        ): int
+
+        + setCurrentValue(
+            context: EvaluationContext,
+            value: int
+        ): void
+    }
+
+    class ColorChannelFactory {
+        + createRedChannel(): ColorChannel
+        + createGreenChannel(): ColorChannel
+        + createBlueChannel(): ColorChannel
+    }
+}
+
+package "Validation" {
+
+    interface FormulaValidationListener {
+        + formulasValid(
+            formulas: List<Formula>
+        ): void
+
+        + formulasInvalid(
+            results: List<ValidationResult>
+        ): void
+    }
+
+    class FormulaValidator {
+        - formulaTranslator: FormulaTranslator
+        - rangeParser: RangeExpressionParser
+        - listeners: List<FormulaValidationListener>
+
+        + addListener(
+            listener: FormulaValidationListener
+        ): void
+
+        + removeListener(
+            listener: FormulaValidationListener
+        ): void
+
+        + validateAll(
+            formulas: List<Formula>
+        ): void
+
+        + validate(
+            formula: Formula
+        ): ValidationResult
+
+        + validateExpression(
+            formula: Formula
+        ): ValidationResult
+
+        + validateVariables(
+            formula: Formula
+        ): ValidationResult
+
+        + validateRanges(
+            formula: Formula
+        ): ValidationResult
+    }
+
+    class RangeExpressionParser {
+        + parse(
+            expression: String,
+            coordinateName: String
+        ): CoordinateRange
+    }
+
+    class ValidationResult {
+        - formula: Formula
+        - invalidRange: CoordinateRange
+        - target: ValidationTarget
+        - valid: boolean
+        - message: String
+
+        + isValid(): boolean
+        + getFormula(): Formula
+        + getInvalidRange(): CoordinateRange
+        + getTarget(): ValidationTarget
+        + getMessage(): String
+    }
+
+    enum ValidationTarget {
+        FORMULA_EXPRESSION
+        X_RANGE
+        Y_RANGE
+        FORMULA_VARIABLE
+        RANGE_VARIABLE
+    }
+
+    enum ComparisonOperator {
+        LESS_THAN
+        LESS_THAN_OR_EQUAL
+        GREATER_THAN
+        GREATER_THAN_OR_EQUAL
+    }
+}
+
+package "Symja Integration" {
+
+    interface FormulaTranslator {
+        + translate(
+            expression: String
+        ): TranslatedExpression
+
+        + isValid(
+            expression: String
+        ): boolean
+    }
+
+    class SymjaFormulaTranslator {
+        - symjaEvaluator: SymjaEvaluator
+
+        + translate(
+            expression: String
+        ): TranslatedExpression
+
+        + isValid(
+            expression: String
+        ): boolean
+    }
+
+    class TranslatedExpression {
+        - expression: String
+
+        + evaluate(
+            context: EvaluationContext
+        ): double
+    }
+
+    class SymjaEvaluator {
+        + parse(expression: String): Object
+
+        + evaluate(
+            expression: String,
+            variables: Map<String, Double>
+        ): double
+    }
+}
+
+package "File Operations" {
+
+    class ImageLoader {
+        + load(file: File): BufferedImage
+    }
+
+    class ImageSaver {
+        + save(
+            image: BufferedImage,
+            file: File
+        ): void
+    }
+}
+
+' Application relationships
+ImageEditorApplication --> ImageEditorController
+
+ImageEditorController --> ImageEditorFrame
+ImageEditorController --> ControlPanel
+ImageEditorController --> ImageModel
+ImageEditorController --> FormulaValidator
+ImageEditorController --> FormulaEngine
+ImageEditorController --> ImagePreviewPanel
+ImageEditorController --> ImageLoader
+ImageEditorController --> ImageSaver
+ImageEditorController --> FormulaFactory
+
+' Listener relationships
+ControlPanel o-- ControlPanelListener
+ImageEditorController ..|> ControlPanelListener
+
+FormulaListPanel o-- FormulaChangeListener
+ImageEditorController ..|> FormulaChangeListener
+
+FormulaValidator o-- FormulaValidationListener
+ImageEditorController ..|> FormulaValidationListener
+
+' UI relationships
+ImageEditorFrame *-- ImagePreviewPanel
+ImageEditorFrame *-- ControlPanel
+
+ControlPanel *-- FormulaListPanel
+ControlPanel *-- BackgroundControls
+FormulaListPanel o-- "many" FormulaRow
+
+FormulaRow *-- Formula
+FormulaRow ..> FormulaListPanel : change notification
+FormulaRow ..> ColorChannelFactory
+
+' Image model relationships
+ImageModel o-- "many" Formula
+
+' Formula relationships
+Formula --> ColorChannel
+Formula *-- CoordinateRange : xRange
+Formula *-- CoordinateRange : yRange
+Formula *-- OverflowMode
+Formula --> EvaluationContext
+
+CoordinateRange *-- "2" RangeBoundary
+RangeBoundary --> FormulaTranslator
+RangeBoundary --> EvaluationContext
+
+EvaluationContext --> ColorChannel
+
+' Formula processing relationships
+FormulaEngine --> Formula
+FormulaEngine --> FormulaTranslator
+FormulaEngine --> EvaluationContext
+
+' Overflow polymorphism
+OverflowMode <|-- ClampOverflowMode
+OverflowMode <|-- ModuloOverflowMode
+
+' Color channel polymorphism
+ColorChannel <|-- RedChannel
+ColorChannel <|-- GreenChannel
+ColorChannel <|-- BlueChannel
+
+ColorChannelFactory ..> RedChannel
+ColorChannelFactory ..> GreenChannel
+ColorChannelFactory ..> BlueChannel
+
+FormulaFactory ..> ColorChannelFactory
+FormulaFactory --> Formula
+
+' Validation relationships
+FormulaValidator --> FormulaTranslator
+FormulaValidator --> RangeExpressionParser
+FormulaValidator --> ValidationResult
+FormulaValidator --> FormulaValidationListener
+
+RangeExpressionParser --> CoordinateRange
+RangeExpressionParser --> ComparisonOperator
+
+ValidationResult --> Formula
+ValidationResult --> CoordinateRange
+ValidationResult --> ValidationTarget
+
+' Symja relationships
+SymjaFormulaTranslator ..|> FormulaTranslator
+SymjaFormulaTranslator --> SymjaEvaluator
+SymjaFormulaTranslator --> TranslatedExpression
+TranslatedExpression --> EvaluationContext
+
+note right of ImageEditorController
+When formulas change:
+
+1. Request validation
+2. Receive formulasValid or formulasInvalid
+3. Enable or disable saving
+4. Apply formulas only when valid
+5. Update the preview only when valid
+end note
+
+note right of FormulaFactory
+New formulas default to:
+
+Target channel: RedChannel
+X range: 0 <= x < imageWidth
+Y range: 0 <= y < imageHeight
+Overflow mode: ClampOverflowMode
+end note
+
+note right of FormulaValidator
+validateAll() collects every
+ValidationResult before notifying
+listeners exactly once.
+
+Invalid results identify:
+
+- The invalid Formula
+- The invalid range, if applicable
+- The validation target
+- The error message
+end note
+
+note right of ControlPanel
+Saving is disabled whenever
+formulasInvalid() is received.
+
+Saving is re-enabled when
+formulasValid() is received.
+end note
+
+note right of EvaluationContext
+Available variables:
+
+x
+y
+imageWidth
+imageHeight
+initialRed
+initialGreen
+initialBlue
+currentRed
+currentGreen
+currentBlue
+end note
+
+note right of FormulaEngine
+Every preview starts from
+originalImage.
+
+Formulas are applied in
+single-list order.
+end note
+
+@enduml
