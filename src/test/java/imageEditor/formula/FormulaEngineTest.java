@@ -351,6 +351,231 @@ class FormulaEngineTest {
         assertEquals(10, originalColor.getRed());
     }
 
+    @Test
+    void emptyFormulaListProducesUnchangedCopy() {
+        FormulaTranslator translator =
+                new FunctionTranslator(Map.of());
+
+        FormulaEngine engine =
+                new FormulaEngine(translator);
+
+        BufferedImage original =
+                createImage(new Color(10, 20, 30));
+
+        BufferedImage preview =
+                engine.applyFormulas(
+                        original,
+                        List.of()
+                );
+
+        assertNotSame(original, preview);
+
+        assertEquals(
+                original.getRGB(0, 0),
+                preview.getRGB(0, 0)
+        );
+    }
+
+    @Test
+    void formulaCanModifyOnlyGreenChannel() {
+        FormulaTranslator translator =
+                new FunctionTranslator(
+                        Map.of(
+                                "greenFormula",
+                                context -> 210.0
+                        )
+                );
+
+        Formula formula =
+                createFormula(
+                        "greenFormula",
+                        new GreenChannel(),
+                        new ClampOverflowMode(),
+                        translator
+                );
+
+        FormulaEngine engine =
+                new FormulaEngine(translator);
+
+        BufferedImage original =
+                createImage(new Color(10, 20, 30));
+
+        BufferedImage preview =
+                engine.applyFormulas(
+                        original,
+                        List.of(formula)
+                );
+
+        Color result =
+                new Color(
+                        preview.getRGB(0, 0),
+                        true
+                );
+
+        assertEquals(10, result.getRed());
+        assertEquals(210, result.getGreen());
+        assertEquals(30, result.getBlue());
+    }
+
+    @Test
+    void formulaCanModifyOnlyBlueChannel() {
+        FormulaTranslator translator =
+                new FunctionTranslator(
+                        Map.of(
+                                "blueFormula",
+                                context -> 220.0
+                        )
+                );
+
+        Formula formula =
+                createFormula(
+                        "blueFormula",
+                        new BlueChannel(),
+                        new ClampOverflowMode(),
+                        translator
+                );
+
+        FormulaEngine engine =
+                new FormulaEngine(translator);
+
+        BufferedImage original =
+                createImage(new Color(10, 20, 30));
+
+        BufferedImage preview =
+                engine.applyFormulas(
+                        original,
+                        List.of(formula)
+                );
+
+        Color result =
+                new Color(
+                        preview.getRGB(0, 0),
+                        true
+                );
+
+        assertEquals(10, result.getRed());
+        assertEquals(20, result.getGreen());
+        assertEquals(220, result.getBlue());
+    }
+    @Test
+    void formulaUsesCoordinatesForEachPixel() {
+        FormulaTranslator translator =
+                new FunctionTranslator(
+                        Map.of(
+                                "coordinateFormula",
+                                context ->
+                                        context.getVariable("x")
+                                                * 10
+                                                + context.getVariable("y")
+                        )
+                );
+
+        Formula formula =
+                createFormula(
+                        "coordinateFormula",
+                        new RedChannel(),
+                        new ClampOverflowMode(),
+                        translator
+                );
+
+        FormulaEngine engine =
+                new FormulaEngine(translator);
+
+        BufferedImage original =
+                createImage(
+                        2,
+                        2,
+                        new Color(0, 0, 0)
+                );
+
+        BufferedImage preview =
+                engine.applyFormulas(
+                        original,
+                        List.of(formula)
+                );
+
+        assertEquals(
+                0,
+                new Color(preview.getRGB(0, 0), true)
+                        .getRed()
+        );
+
+        assertEquals(
+                10,
+                new Color(preview.getRGB(1, 0), true)
+                        .getRed()
+        );
+
+        assertEquals(
+                1,
+                new Color(preview.getRGB(0, 1), true)
+                        .getRed()
+        );
+
+        assertEquals(
+                11,
+                new Color(preview.getRGB(1, 1), true)
+                        .getRed()
+        );
+    }
+    @Test
+    void formulasAreAppliedInListOrderAcrossChannels() {
+        FormulaTranslator translator =
+                new FunctionTranslator(
+                        Map.of(
+                                "setRed",
+                                context -> 100.0,
+
+                                "greenBasedOnRed",
+                                context ->
+                                        context.getVariable(
+                                                "currentRed"
+                                        ) + 25.0
+                        )
+                );
+
+        Formula redFormula =
+                createFormula(
+                        "setRed",
+                        new RedChannel(),
+                        new ClampOverflowMode(),
+                        translator
+                );
+
+        Formula greenFormula =
+                createFormula(
+                        "greenBasedOnRed",
+                        new GreenChannel(),
+                        new ClampOverflowMode(),
+                        translator
+                );
+
+        FormulaEngine engine =
+                new FormulaEngine(translator);
+
+        BufferedImage original =
+                createImage(new Color(10, 20, 30));
+
+        BufferedImage preview =
+                engine.applyFormulas(
+                        original,
+                        List.of(
+                                redFormula,
+                                greenFormula
+                        )
+                );
+
+        Color result =
+                new Color(
+                        preview.getRGB(0, 0),
+                        true
+                );
+
+        assertEquals(100, result.getRed());
+        assertEquals(125, result.getGreen());
+        assertEquals(30, result.getBlue());
+    }
+
     private Formula createFormula(
             String expression,
             ColorChannel channel,
@@ -380,6 +605,30 @@ class FormulaEngineTest {
                 0,
                 color.getRGB()
         );
+
+        return image;
+    }
+    private BufferedImage createImage(
+            int width,
+            int height,
+            Color color) {
+
+        BufferedImage image =
+                new BufferedImage(
+                        width,
+                        height,
+                        BufferedImage.TYPE_INT_ARGB
+                );
+
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                image.setRGB(
+                        x,
+                        y,
+                        color.getRGB()
+                );
+            }
+        }
 
         return image;
     }
