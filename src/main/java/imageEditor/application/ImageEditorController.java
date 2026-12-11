@@ -223,7 +223,9 @@ public class ImageEditorController
                 );
 
         imageModel.updatePreview(preview);
-        previewPanel.updatePreview(preview);
+        previewPanel.updatePreview(
+                imageModel.getPreviewImage()
+        );
 
         saveEnabled = true;
         controlPanel.setSaveEnabled(true);
