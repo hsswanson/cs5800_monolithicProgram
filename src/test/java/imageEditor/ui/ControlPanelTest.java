@@ -10,13 +10,15 @@ import imageEditor.symja.TranslatedExpression;
 import imageEditor.formula.ComparisonOperator;
 import org.junit.jupiter.api.Test;
 
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import java.awt.Component;
+import java.awt.Container;
 import java.awt.Color;
 import java.io.File;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 class ControlPanelTest {
 
@@ -187,6 +189,67 @@ class ControlPanelTest {
         );
     }
 
+    @Test
+    void controlPanelIsSwingPanel() {
+        ControlPanel controlPanel = createControlPanel();
+
+        assertTrue(controlPanel instanceof javax.swing.JPanel);
+    }
+
+    @Test
+    void containsAddFormulaButton() {
+        ControlPanel controlPanel = createControlPanel();
+
+        JButton button = findButton(
+                controlPanel,
+                "Add Formula"
+        );
+
+        assertNotNull(button);
+    }
+
+    @Test
+    void containsSaveImageButton() {
+        ControlPanel controlPanel = createControlPanel();
+
+        JButton button = findButton(
+                controlPanel,
+                "Save Image"
+        );
+
+        assertNotNull(button);
+    }
+    @Test
+    void saveButtonStartsDisabled() {
+        ControlPanel controlPanel = createControlPanel();
+
+        JButton saveButton = findButton(
+                controlPanel,
+                "Save Image"
+        );
+
+        assertNotNull(saveButton);
+        assertFalse(saveButton.isEnabled());
+    }
+
+    @Test
+    void setSaveEnabledUpdatesSaveButton() {
+        ControlPanel controlPanel = createControlPanel();
+
+        JButton saveButton = findButton(
+                controlPanel,
+                "Save Image"
+        );
+
+        controlPanel.setSaveEnabled(true);
+
+        assertTrue(saveButton.isEnabled());
+
+        controlPanel.setSaveEnabled(false);
+
+        assertFalse(saveButton.isEnabled());
+    }
+
     private ControlPanel createPanel() {
         return new ControlPanel(
                 new RecordingFormulaListPanel(),
@@ -347,5 +410,34 @@ class ControlPanelTest {
                 String expression) {
             return true;
         }
+    }
+
+    private JButton findButton(
+            Container container,
+            String text
+    ) {
+        for (Component component : container.getComponents()) {
+            if (component instanceof JButton button
+                    && text.equals(button.getText())) {
+                return button;
+            }
+
+            if (component instanceof Container child) {
+                JButton result = findButton(child, text);
+
+                if (result != null) {
+                    return result;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private ControlPanel createControlPanel() {
+        return new ControlPanel(
+                new FormulaListPanel(),
+                new BackgroundControls()
+        );
     }
 }

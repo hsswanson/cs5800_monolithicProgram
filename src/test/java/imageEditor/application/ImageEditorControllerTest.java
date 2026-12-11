@@ -12,30 +12,99 @@ import imageEditor.io.ImageSaver;
 import imageEditor.formula.FormulaFactory;
 import imageEditor.model.ImageModel;
 import imageEditor.symja.FormulaTranslator;
+import imageEditor.symja.SymjaFormulaTranslator;
 import imageEditor.symja.TranslatedExpression;
 import imageEditor.ui.BackgroundControls;
 import imageEditor.ui.ControlPanel;
 import imageEditor.ui.FormulaListPanel;
 import imageEditor.ui.ImagePreviewPanel;
 import imageEditor.formula.ComparisonOperator;
-import imageEditor.validation.FormulaValidator;
-import imageEditor.validation.ImageDimensionValidator;
-import imageEditor.validation.ValidationResult;
-import imageEditor.validation.ValidationTarget;
+import imageEditor.validation.*;
+import imageEditor.formula.*;
+import imageEditor.io.ImageLoader;
+import imageEditor.io.ImageSaver;
+import imageEditor.model.ImageModel;
+import imageEditor.symja.SymjaEvaluator;
+import imageEditor.symja.SymjaFormulaTranslator;
+import imageEditor.ui.*;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Path;
 
 import java.awt.Color;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 class ImageEditorControllerTest {
+    private ImageEditorController controller;
+    private ImageModel imageModel;
+    private ImagePreviewPanel previewPanel;
+    private ControlPanel controlPanel;
+    private FormulaValidator formulaValidator;
+    private ImageDimensionValidator dimensionValidator;
+    private FormulaEngine formulaEngine;
+    private ImageLoader imageLoader;
+    private ImageSaver imageSaver;
+    private FormulaFactory formulaFactory;
+    private RecordingImageSaver recordingImageSaver;
+
+    @TempDir
+    private Path temporaryDirectory;
+
+    @BeforeEach
+    void setUp() {
+        SymjaFormulaTranslator translator =
+                new SymjaFormulaTranslator(
+                        new SymjaEvaluator()
+                );
+
+        imageModel = new ImageModel();
+
+        previewPanel = new ImagePreviewPanel();
+
+        controlPanel = new ControlPanel(
+                new FormulaListPanel(),
+                new BackgroundControls()
+        );
+
+        formulaValidator = new FormulaValidator(
+                translator,
+                new RangeExpressionParser()
+        );
+
+        dimensionValidator =
+                new ImageDimensionValidator();
+
+        formulaEngine =
+                new FormulaEngine(translator);
+
+        imageLoader = new ImageLoader();
+        recordingImageSaver = new RecordingImageSaver();
+        imageSaver = recordingImageSaver;
+
+        formulaFactory = new FormulaFactory(
+                new ColorChannelFactory(),
+                translator
+        );
+
+        controller = new ImageEditorController(
+                controlPanel,
+                imageModel,
+                formulaValidator,
+                dimensionValidator,
+                formulaEngine,
+                previewPanel,
+                imageLoader,
+                imageSaver,
+                formulaFactory
+        );
+    }
 
     @Test
     void rejectsInvalidBackgroundDimensions() {
@@ -234,46 +303,35 @@ class ImageEditorControllerTest {
 
     @Test
     void savesPreviewWhenSavingIsEnabled() {
-        TestControlPanel controlPanel =
-                new TestControlPanel();
+        // Existing setup is handled by @BeforeEach.
 
-        ImageModel imageModel =
-                new ImageModel();
-
-        imageModel.createBackground(
-                10,
+        controller.createBackgroundRequested(
+                20,
                 10,
                 Color.WHITE
         );
 
-        TestImageSaver imageSaver =
-                new TestImageSaver();
-
-        ImageEditorController controller =
-                createController(
-                        controlPanel,
-                        imageModel,
-                        new TestFormulaEngine(),
-                        new TestPreviewPanel(),
-                        new TestImageLoader(null),
-                        imageSaver
-                );
-
-        controller.formulasValid(List.of());
-
-        File file =
-                new File("output.png");
-
-        controller.saveImageRequested(file);
-
-        assertSame(
-                imageModel.getPreviewImage(),
-                imageSaver.savedImage
+        controller.formulasValid(
+                imageModel.getFormulas()
         );
 
+        BufferedImage expectedPreview =
+                imageModel.getPreviewImage();
+
+        File outputFile =
+                temporaryDirectory
+                        .resolve("preview.png")
+                        .toFile();
+
+        controller.saveImageRequested(outputFile);
+
+        assertSame(
+                expectedPreview,
+                recordingImageSaver.getSavedImage()
+        );
         assertEquals(
-                file,
-                imageSaver.savedFile
+                outputFile,
+                recordingImageSaver.getSavedFile()
         );
     }
 
@@ -329,6 +387,102 @@ class ImageEditorControllerTest {
                 List.of(formula),
                 imageModel.getFormulas()
         );
+    }
+
+    @Test
+    void creatingBackgroundUpdatesOriginalImage() {
+        controller.createBackgroundRequested(
+                20,
+                10,
+                Color.WHITE
+        );
+
+        assertNotNull(imageModel.getOriginalImage());
+        assertEquals(
+                20,
+                imageModel.getOriginalImage().getWidth()
+        );
+        assertEquals(
+                10,
+                imageModel.getOriginalImage().getHeight()
+        );
+    }
+    @Test
+    void validFormulasUpdatePreviewImage() {
+        controller.createBackgroundRequested(
+                20,
+                10,
+                Color.WHITE
+        );
+
+        BufferedImage original =
+                imageModel.getOriginalImage();
+
+        controller.formulasValid(
+                imageModel.getFormulas()
+        );
+
+        assertNotNull(imageModel.getPreviewImage());
+        assertNotSame(
+                original,
+                imageModel.getPreviewImage()
+        );
+        assertSame(
+                imageModel.getPreviewImage(),
+                previewPanel.getPreviewImage()
+        );
+    }
+
+    @Test
+    void invalidFormulasDoNotUpdatePreviewImage() {
+        controller.createBackgroundRequested(
+                20,
+                10,
+                Color.WHITE
+        );
+
+        BufferedImage previewBeforeInvalidFormula =
+                imageModel.getPreviewImage();
+
+        ValidationResult invalidResult = new ValidationResult(
+                null,
+                null,
+                ValidationTarget.FORMULA_EXPRESSION,
+                false,
+                "Invalid formula"
+        );
+
+        controller.formulasInvalid(
+                List.of(invalidResult)
+        );
+
+        assertSame(
+                previewBeforeInvalidFormula,
+                imageModel.getPreviewImage()
+        );
+    }
+
+    @Test
+    void invalidFormulasDisableSaving() {
+        controller.createBackgroundRequested(
+                20,
+                10,
+                Color.WHITE
+        );
+
+        ValidationResult invalidResult = new ValidationResult(
+                null,
+                null,
+                ValidationTarget.FORMULA_EXPRESSION,
+                false,
+                "Invalid formula"
+        );
+
+        controller.formulasInvalid(
+                List.of(invalidResult)
+        );
+
+        assertFalse(controlPanel.isSaveEnabled());
     }
 
     private ImageEditorController createController(
@@ -583,6 +737,30 @@ class ImageEditorControllerTest {
                 imageEditor.formula
                         .EvaluationContext context) {
             return true;
+        }
+    }
+
+    private static class RecordingImageSaver
+            extends ImageSaver {
+
+        private BufferedImage savedImage;
+        private File savedFile;
+
+        @Override
+        public void save(
+                BufferedImage image,
+                File file
+        ) {
+            savedImage = image;
+            savedFile = file;
+        }
+
+        public BufferedImage getSavedImage() {
+            return savedImage;
+        }
+
+        public File getSavedFile() {
+            return savedFile;
         }
     }
 }

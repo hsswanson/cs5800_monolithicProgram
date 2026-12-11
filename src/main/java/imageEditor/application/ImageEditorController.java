@@ -114,8 +114,8 @@ public class ImageEditorController
     public void createBackgroundRequested(
             int width,
             int height,
-            Color color) {
-
+            Color color
+    ) {
         ValidationResult result =
                 dimensionValidator.validate(
                         width,
@@ -133,6 +133,10 @@ public class ImageEditorController
                 width,
                 height,
                 color
+        );
+
+        previewPanel.updatePreview(
+                imageModel.getPreviewImage()
         );
 
         validateCurrentFormulas();
