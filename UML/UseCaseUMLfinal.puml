@@ -1,0 +1,105 @@
+@startuml
+title Image Formula Editor - Final Use-Case Diagram
+
+left to right direction
+skinparam packageStyle rectangle
+
+actor User
+actor Symja
+actor "File System" as FileSystem
+
+rectangle "Image Formula Editor" {
+    usecase "Start Application" as Start
+
+    usecase "Create Background" as CreateBackground
+    usecase "Load Image" as LoadImage
+    usecase "Validate Image Dimensions" as ValidateDimensions
+    usecase "Read Image File" as ReadImage
+
+    usecase "Add Formula" as AddFormula
+    usecase "Edit Formula" as EditFormula
+    usecase "Remove Formula" as RemoveFormula
+    usecase "Reorder Formula" as ReorderFormula
+    usecase "Replace Formula" as ReplaceFormula
+
+    usecase "Validate Formula Configuration" as ValidateFormulas
+    usecase "Display Validation Errors" as DisplayErrors
+    usecase "Set Save State" as SetSaveState
+
+    usecase "Update Image Preview" as UpdatePreview
+    usecase "Apply Formulas" as ApplyFormulas
+    usecase "Evaluate Formula for Pixel" as EvaluatePixel
+    usecase "Handle RGB Overflow" as HandleOverflow
+
+    usecase "Save Previewed Image" as SaveImage
+    usecase "Choose Save Location" as ChooseSaveLocation
+}
+
+User --> Start
+User --> CreateBackground
+User --> LoadImage
+User --> AddFormula
+User --> EditFormula
+User --> RemoveFormula
+User --> ReorderFormula
+User --> ReplaceFormula
+User --> SaveImage
+
+CreateBackground ..> ValidateDimensions : <<include>>
+CreateBackground ..> UpdatePreview : <<include>>
+
+LoadImage ..> ReadImage : <<include>>
+LoadImage ..> UpdatePreview : <<include>>
+
+AddFormula ..> ValidateFormulas : <<include>>
+EditFormula ..> ValidateFormulas : <<include>>
+RemoveFormula ..> ValidateFormulas : <<include>>
+ReorderFormula ..> ValidateFormulas : <<include>>
+ReplaceFormula ..> ValidateFormulas : <<include>>
+
+ValidateFormulas ..> DisplayErrors : <<extend>>
+ValidateFormulas ..> SetSaveState : <<include>>
+
+UpdatePreview ..> ValidateFormulas : <<include>>
+UpdatePreview ..> ApplyFormulas : <<include>>
+ApplyFormulas ..> EvaluatePixel : <<include>>
+EvaluatePixel ..> HandleOverflow : <<include>>
+
+SaveImage ..> ChooseSaveLocation : <<include>>
+SaveImage --> FileSystem
+ReadImage --> FileSystem
+
+Symja --> ValidateFormulas
+Symja --> EvaluatePixel
+
+note right of UpdatePreview
+Preview generation proceeds only when
+all formulas and ranges are valid.
+
+Every update starts from originalImage.
+Formulas are applied in single-list order.
+The result is stored as previewImage.
+end note
+
+note right of ValidateFormulas
+Supported variables:
+
+x, y
+imageWidth, imageHeight
+initialRed, initialGreen, initialBlue
+currentRed, currentGreen, currentBlue
+end note
+
+note right of HandleOverflow
+Clamp restricts values to 0..255.
+Modulo uses modulo 256.
+end note
+
+note right of SaveImage
+Saving is allowed only when the
+SaveEnabledState is active.
+Invalid formulas or ranges activate
+SaveDisabledState.
+end note
+
+@enduml

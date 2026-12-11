@@ -1,0 +1,124 @@
+@startuml
+title Image Formula Editor - Final Sequence Diagram
+
+autonumber
+skinparam responseMessageBelowArrow true
+
+actor User
+
+participant ImageEditorApplication as App
+participant ImageEditorFrame as Frame
+participant BackgroundControls as Background
+participant ControlPanel as Controls
+participant FormulaListPanel as FormulaList
+participant FormulaRow as Row
+participant ImageEditorController as Controller
+participant ImageModel as Model
+participant ImageDimensionValidator as DimensionValidator
+participant FormulaValidator as Validator
+participant FormulaEngine as Engine
+participant ImagePreviewPanel as Preview
+participant ImageLoader as Loader
+participant ImageSaver as Saver
+participant SaveState as SaveState
+participant "File System" as FileSystem
+participant Symja
+
+== Application startup ==
+
+App -> App: construct dependencies
+App -> Controller: create controller
+Controller -> Controls: register control listener
+Controller -> FormulaList: register formula-change listener
+Controller -> Validator: register validation listener
+App -> Frame: create frame
+App -> Frame: setVisible(true)
+
+== Create background ==
+
+User -> Background: enter width, height, color
+User -> Background: click Create Background
+Background -> Controls: backgroundCreationRequested(...)
+Controls -> Controller: createBackgroundRequested(...)
+Controller -> DimensionValidator: validate(width, height)
+
+alt invalid dimensions
+    DimensionValidator --> Controller: invalid ValidationResult
+    Controller -> SaveState: replace with SaveDisabledState
+    Controller -> Controls: showValidationError(result)
+    Controls -> Background: display error
+else valid dimensions
+    DimensionValidator --> Controller: valid ValidationResult
+    Controller -> Model: createBackground(...)
+    Model --> Controller: originalImage and previewImage created
+    Controller -> Preview: updatePreview(previewImage)
+    Controller -> Validator: validateAll(formulas)
+end
+
+== Load image ==
+
+User -> Background: click Load Image
+Background -> FileSystem: choose image file
+FileSystem --> Background: selected File
+Background -> Controls: imageLoadRequested(file)
+Controls -> Controller: loadImageRequested(file)
+Controller -> Loader: load(file)
+Loader -> FileSystem: read image
+FileSystem --> Loader: image data
+Loader --> Controller: BufferedImage
+Controller -> Model: setOriginalImage(image)
+Controller -> Validator: validateAll(formulas)
+
+== Formula change and valid preview ==
+
+User -> Row: edit formula or range
+Row -> Row: updateFormulaFromFields()
+Row -> FormulaList: formulaRowChanged(this)
+FormulaList -> Controller: formulasChanged(formulas)
+Controller -> Model: replaceFormulas(formulas)
+Controller -> Validator: validateAll(formulas)
+Validator -> Symja: validate expressions and variables
+Symja --> Validator: validation result
+Validator --> Controller: formulasValid(formulas)
+Controller -> Engine: applyFormulas(originalImage, formulas)
+Engine -> Engine: evaluate each pixel in list order
+Engine -> Symja: evaluate translated expression
+Symja --> Engine: numeric result
+Engine --> Controller: previewImage
+Controller -> Model: updatePreview(previewImage)
+Controller -> Preview: updatePreview(previewImage)
+Controller -> Controls: enable saving
+
+== Invalid formula or range ==
+
+User -> Row: enter invalid formula or range
+Row -> Row: updateFormulaFromFields()
+Row -> FormulaList: formulaRowBecameInvalid(row, message)
+FormulaList -> Row: setHighlighted(true)
+FormulaList -> Controls: invalid formula callback
+Controls -> Controls: disable save button
+
+Validator --> Controller: formulasInvalid(results)
+Controller -> SaveState: replace with SaveDisabledState
+Controller -> Controls: highlightInvalidFormulas(results)
+Controls -> FormulaList: highlightInvalidRows(results)
+
+== Save preview ==
+
+User -> Controls: click Save Image
+
+alt SaveEnabledState active
+    Controls -> Background: chooseSaveFile()
+    Background -> FileSystem: show save dialog
+    FileSystem --> Background: selected File
+    Background --> Controls: File
+    Controls -> Controller: saveImageRequested(file)
+    Controller -> SaveState: save(Model, Saver, file)
+    SaveState -> Saver: save(previewImage, file)
+    Saver -> FileSystem: write preview image
+    FileSystem --> Saver: write complete
+else SaveDisabledState active
+    Controls -> Controls: save request ignored
+end
+
+@enduml

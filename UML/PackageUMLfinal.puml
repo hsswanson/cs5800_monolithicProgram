@@ -1,0 +1,95 @@
+@startuml
+title Image Editor - Final Package Diagram
+
+skinparam packageStyle rectangle
+skinparam linetype ortho
+left to right direction
+
+package "imageEditor.application" as application {
+    class ImageEditorApplication
+    class ImageEditorController
+    interface SaveState
+    class SaveEnabledState
+    class SaveDisabledState
+}
+
+package "imageEditor.ui" as ui {
+    class ImageEditorFrame
+    class ControlPanel
+    class BackgroundControls
+    class FormulaListPanel
+    class FormulaRow
+    class ImagePreviewPanel
+    interface ControlPanelListener
+    interface BackgroundControlsListener
+    interface FormulaChangeListener
+}
+
+package "imageEditor.model" as model {
+    class ImageModel
+}
+
+package "imageEditor.formula" as formula {
+    class Formula
+    class FormulaEngine
+    class FormulaFactory
+    class ColorChannelFactory
+    abstract class ColorChannel
+    class RedChannel
+    class GreenChannel
+    class BlueChannel
+    abstract class OverflowMode
+    class ClampOverflowMode
+    class ModuloOverflowMode
+    class EvaluationContext
+    class CoordinateRange
+    class RangeBoundary
+    enum ComparisonOperator
+}
+
+package "imageEditor.validation" as validation {
+    class FormulaValidator
+    class ImageDimensionValidator
+    class RangeExpressionParser
+    class ValidationResult
+    enum ValidationTarget
+    interface FormulaValidationListener
+}
+
+package "imageEditor.symja" as symja {
+    interface FormulaTranslator
+    class SymjaFormulaTranslator
+    class SymjaEvaluator
+    class TranslatedExpression
+}
+
+package "imageEditor.io" as io {
+    class ImageLoader
+    class ImageSaver
+}
+
+' Application coordinates the system.
+application --> ui : controls and preview
+application --> model : image state
+application --> formula : engine and factories
+application --> validation : validation
+application --> symja : translator/evaluator setup
+application --> io : load/save
+
+' UI dependencies.
+ui --> formula : formulas and channels
+ui --> validation : validation results/parser
+ui --> symja : formula translation
+
+' Model and formula dependencies.
+model --> formula : stores Formula objects
+formula --> symja : translation/evaluation
+
+' Validation dependencies.
+validation --> formula : validates formulas/ranges
+validation --> symja : validates expressions
+
+' Symja evaluates formula contexts from the formula package.
+symja --> formula : EvaluationContext
+
+@enduml
