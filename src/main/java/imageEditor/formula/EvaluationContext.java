@@ -139,4 +139,5 @@ public class EvaluationContext {
     void setCurrentBlue(int value) {
         currentBlue = value;
     }
+
 }
