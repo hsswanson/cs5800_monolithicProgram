@@ -189,10 +189,10 @@ public class ImageEditorController
     }
 
     @Override
-    public void saveImageRequested(
-            File file) {
-
-        if (!saveEnabled || file == null) {
+    public void saveImageRequested(File file) {
+        if (!saveEnabled
+                || !controlPanel.isSaveEnabled()
+                || file == null) {
             return;
         }
 

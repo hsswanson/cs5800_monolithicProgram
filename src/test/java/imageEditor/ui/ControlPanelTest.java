@@ -8,6 +8,11 @@ import imageEditor.formula.RedChannel;
 import imageEditor.symja.FormulaTranslator;
 import imageEditor.symja.TranslatedExpression;
 import imageEditor.formula.ComparisonOperator;
+import imageEditor.formula.ColorChannelFactory;
+import imageEditor.formula.FormulaFactory;
+import imageEditor.symja.SymjaEvaluator;
+import imageEditor.symja.SymjaFormulaTranslator;
+
 import org.junit.jupiter.api.Test;
 
 import javax.swing.JButton;
@@ -248,6 +253,48 @@ class ControlPanelTest {
         controlPanel.setSaveEnabled(false);
 
         assertFalse(saveButton.isEnabled());
+    }
+
+    @Test
+    void invalidFormulaDisablesSaving() {
+        FormulaListPanel formulaPanel =
+                new FormulaListPanel();
+
+        ControlPanel controlPanel =
+                new ControlPanel(
+                        formulaPanel,
+                        new BackgroundControls()
+                );
+
+        SymjaFormulaTranslator translator =
+                new SymjaFormulaTranslator(
+                        new SymjaEvaluator()
+                );
+
+        FormulaFactory formulaFactory =
+                new FormulaFactory(
+                        new ColorChannelFactory(),
+                        translator
+                );
+
+        formulaPanel.addNewFormula(
+                formulaFactory.createDefaultFormula(
+                        100,
+                        100
+                )
+        );
+
+        controlPanel.setSaveEnabled(true);
+
+        FormulaRow row =
+                (FormulaRow) formulaPanel.getComponent(0);
+
+        formulaPanel.formulaRowBecameInvalid(
+                row,
+                "Invalid formula"
+        );
+
+        assertFalse(controlPanel.isSaveEnabled());
     }
 
     private ControlPanel createPanel() {

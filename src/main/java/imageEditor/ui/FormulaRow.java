@@ -6,14 +6,8 @@ import imageEditor.symja.SymjaFormulaTranslator;
 import imageEditor.symja.FormulaTranslator;
 import imageEditor.validation.RangeExpressionParser;
 
-import javax.swing.ButtonGroup;
-import javax.swing.JButton;
-import javax.swing.JComboBox;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
-import javax.swing.JRadioButton;
-import javax.swing.JTextField;
-import java.awt.FlowLayout;
+import javax.swing.*;
+import java.awt.*;
 import java.util.Objects;
 
 public class FormulaRow extends JPanel {
@@ -330,7 +324,12 @@ public class FormulaRow extends JPanel {
             parentPanel.formulaRowChanged(this);
 
         } catch (IllegalArgumentException exception) {
-            highlightInvalid();
+            setHighlighted(true);
+
+            parentPanel.formulaRowBecameInvalid(
+                    this,
+                    exception.getMessage()
+            );
         }
     }
 
@@ -447,4 +446,18 @@ public class FormulaRow extends JPanel {
             );
         };
     }
+
+    public void setHighlighted(boolean highlighted) {
+        this.highlighted = highlighted;
+
+        if (highlighted) {
+            setBackground(Color.PINK);
+        } else {
+            setBackground(UIManager.getColor("Panel.background"));
+        }
+
+        repaint();
+    }
+
+
 }

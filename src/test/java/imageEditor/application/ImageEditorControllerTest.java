@@ -485,6 +485,22 @@ class ImageEditorControllerTest {
         assertFalse(controlPanel.isSaveEnabled());
     }
 
+    @Test
+    void doesNotSaveWhenControlPanelSavingIsDisabled() {
+        controlPanel.setSaveEnabled(false);
+
+        File outputFile =
+                temporaryDirectory
+                        .resolve("blocked.png")
+                        .toFile();
+
+        controller.saveImageRequested(outputFile);
+
+        assertNull(
+                recordingImageSaver.getSavedImage()
+        );
+    }
+
     private ImageEditorController createController(
             TestControlPanel controlPanel) {
 

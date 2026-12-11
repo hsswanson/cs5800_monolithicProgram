@@ -36,6 +36,9 @@ public class ControlPanel extends JPanel {
                         formulaPanel,
                         "Formula panel cannot be null."
                 );
+        formulaPanel.setInvalidFormulaCallback(
+                message -> setSaveEnabled(false)
+        );
 
         this.backgroundControls =
                 Objects.requireNonNull(
@@ -265,6 +268,7 @@ public class ControlPanel extends JPanel {
         );
 
         formulaPanel.highlightInvalidRows(results);
+        setSaveEnabled(false);
     }
 
     public void setSaveEnabled(boolean enabled) {

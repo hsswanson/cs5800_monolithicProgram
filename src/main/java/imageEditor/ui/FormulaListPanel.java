@@ -8,11 +8,16 @@ import javax.swing.JPanel;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Consumer;
 
 public class FormulaListPanel extends JPanel {
 
     private final List<FormulaRow> formulaRows;
     private final List<FormulaChangeListener> changeListeners;
+
+    private Consumer<String> invalidFormulaCallback =
+            message -> {
+            };
 
     public FormulaListPanel() {
         this.formulaRows = new ArrayList<>();
@@ -24,6 +29,21 @@ public class FormulaListPanel extends JPanel {
                         BoxLayout.Y_AXIS
                 )
         );
+    }
+
+    public void setInvalidFormulaCallback(
+            Consumer<String> callback
+    ) {
+        invalidFormulaCallback =
+                Objects.requireNonNull(callback);
+    }
+
+    public void formulaRowBecameInvalid(
+            FormulaRow row,
+            String message
+    ) {
+        row.setHighlighted(true);
+        invalidFormulaCallback.accept(message);
     }
 
     public void addNewFormula(

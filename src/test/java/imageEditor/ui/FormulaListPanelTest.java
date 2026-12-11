@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -283,6 +284,35 @@ class FormulaListPanelTest {
 
         assertFalse(firstRow.isHighlighted());
         assertTrue(secondRow.isHighlighted());
+    }
+
+    @Test
+    void invalidRowCallbackIsInvoked() {
+        FormulaListPanel panel = new FormulaListPanel();
+        Formula formula = formulaWithExpression("x");
+
+        panel.addNewFormula(formula);
+
+        FormulaRow row =
+                (FormulaRow) panel.getComponent(0);
+
+        AtomicReference<String> message =
+                new AtomicReference<>();
+
+        panel.setInvalidFormulaCallback(
+                message::set
+        );
+
+        panel.formulaRowBecameInvalid(
+                row,
+                "Invalid formula"
+        );
+
+        assertTrue(row.isHighlighted());
+        assertEquals(
+                "Invalid formula",
+                message.get()
+        );
     }
 
     private Formula formulaWithExpression(String expression) {
