@@ -188,7 +188,7 @@ public class ImageEditorController
     public void saveImageRequested(
             File file) {
 
-        if (!saveEnabled) {
+        if (!saveEnabled || file == null) {
             return;
         }
 

@@ -119,16 +119,14 @@ public class ControlPanel {
             return;
         }
 
-        File file =
-                backgroundControls.chooseSaveFile();
+        File outputFile = backgroundControls.chooseSaveFile();
 
-        if (file == null) {
+        if (outputFile == null) {
             return;
         }
 
         notifyListeners(
-                listener ->
-                        listener.saveImageRequested(file)
+                listener -> listener.saveImageRequested(outputFile)
         );
     }
 
@@ -232,4 +230,6 @@ public class ControlPanel {
     private interface ControlPanelAction {
         void perform(ControlPanelListener listener);
     }
+
+
 }
