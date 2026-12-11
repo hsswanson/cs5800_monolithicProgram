@@ -36,7 +36,7 @@ public class ImageEditorController
     private final ImageSaver imageSaver;
     private final FormulaFactory formulaFactory;
 
-    private boolean saveEnabled;
+    private SaveState saveState;
 
     public ImageEditorController(
             ControlPanel controlPanel,
@@ -103,7 +103,8 @@ public class ImageEditorController
                         "Formula factory cannot be null."
                 );
 
-        this.saveEnabled = false;
+        saveState = new SaveDisabledState();
+        controlPanel.setSaveEnabled(false);
 
         controlPanel.addControlListener(this);
         controlPanel.addFormulaChangeListener(this);
@@ -123,8 +124,7 @@ public class ImageEditorController
                 );
 
         if (!result.isValid()) {
-            saveEnabled = false;
-            controlPanel.setSaveEnabled(false);
+            setSaveState(new SaveDisabledState());
             controlPanel.showValidationError(result);
             return;
         }
@@ -190,14 +190,13 @@ public class ImageEditorController
 
     @Override
     public void saveImageRequested(File file) {
-        if (!saveEnabled
-                || !controlPanel.isSaveEnabled()
-                || file == null) {
+        if (file == null) {
             return;
         }
 
-        imageSaver.save(
-                imageModel.getPreviewImage(),
+        saveState.save(
+                imageModel,
+                imageSaver,
                 file
         );
     }
@@ -211,36 +210,29 @@ public class ImageEditorController
     }
 
     @Override
-    public void formulasValid(
-            List<Formula> formulas) {
-
-        if (imageModel.getOriginalImage() == null) {
-            saveEnabled = false;
-            controlPanel.setSaveEnabled(false);
+    public void formulasValid(List<Formula> formulas) {
+        if (!imageModel.hasOriginalImage()) {
+            setSaveState(new SaveDisabledState());
             return;
         }
 
-        BufferedImage preview =
+        BufferedImage previewImage =
                 formulaEngine.applyFormulas(
                         imageModel.getOriginalImage(),
                         formulas
                 );
 
-        imageModel.updatePreview(preview);
-        previewPanel.updatePreview(
-                imageModel.getPreviewImage()
-        );
+        imageModel.updatePreview(previewImage);
+        previewPanel.updatePreview(previewImage);
 
-        saveEnabled = true;
-        controlPanel.setSaveEnabled(true);
+        setSaveState(new SaveEnabledState());
     }
 
     @Override
     public void formulasInvalid(
-            List<ValidationResult> results) {
-
-        saveEnabled = false;
-        controlPanel.setSaveEnabled(false);
+            List<ValidationResult> results
+    ) {
+        setSaveState(new SaveDisabledState());
         controlPanel.highlightInvalidFormulas(results);
     }
 
@@ -287,4 +279,14 @@ public class ImageEditorController
                 imageModel.getFormulas()
         );
     }
+
+    private void setSaveState(SaveState saveState) {
+        this.saveState = Objects.requireNonNull(saveState);
+
+        controlPanel.setSaveEnabled(
+                saveState.canSave()
+        );
+    }
+
+
 }

@@ -184,4 +184,8 @@ public class ImageModel {
 
         return copy;
     }
+
+    public boolean hasOriginalImage() {
+        return originalImage != null;
+    }
 }
