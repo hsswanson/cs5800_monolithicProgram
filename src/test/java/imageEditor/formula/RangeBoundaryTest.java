@@ -1,106 +1,120 @@
 package imageEditor.formula;
 
+import imageEditor.symja.SymjaEvaluator;
+import imageEditor.symja.SymjaFormulaTranslator;
 import imageEditor.validation.ComparisonOperator;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RangeBoundaryTest {
 
-    @Test
-    void lessThanIsExclusive() {
-        RangeBoundary boundary =
-                new RangeBoundary(
-                        "imageWidth",
-                        ComparisonOperator.LESS_THAN
-                );
+    private final SymjaFormulaTranslator translator =
+            new SymjaFormulaTranslator(
+                    new SymjaEvaluator()
+            );
 
-        assertFalse(boundary.isInclusive());
+    private EvaluationContext createContext() {
+        return new EvaluationContext(
+                10,
+                20,
+                800,
+                600,
+                100,
+                120,
+                140
+        );
     }
 
     @Test
-    void lessThanOrEqualIsInclusive() {
-        RangeBoundary boundary =
-                new RangeBoundary(
-                        "imageWidth",
-                        ComparisonOperator.LESS_THAN_OR_EQUAL
-                );
-
-        assertTrue(boundary.isInclusive());
-    }
-
-    @Test
-    void greaterThanIsExclusive() {
+    void evaluatesConstantExpression() {
         RangeBoundary boundary =
                 new RangeBoundary(
                         "0",
-                        ComparisonOperator.GREATER_THAN
-                );
-
-        assertFalse(boundary.isInclusive());
-    }
-
-    @Test
-    void greaterThanOrEqualIsInclusive() {
-        RangeBoundary boundary =
-                new RangeBoundary(
-                        "0",
-                        ComparisonOperator.GREATER_THAN_OR_EQUAL
-                );
-
-        assertTrue(boundary.isInclusive());
-    }
-
-    @Test
-    void returnsBoundaryExpression() {
-        RangeBoundary boundary =
-                new RangeBoundary(
-                        "imageWidth",
-                        ComparisonOperator.LESS_THAN
+                        ComparisonOperator
+                                .GREATER_THAN_OR_EQUAL,
+                        translator
                 );
 
         assertEquals(
-                "imageWidth",
-                boundary.getExpression()
+                0.0,
+                boundary.evaluate(createContext())
         );
     }
 
     @Test
-    void returnsComparisonOperator() {
+    void evaluatesXCoordinate() {
         RangeBoundary boundary =
                 new RangeBoundary(
-                        "imageWidth",
-                        ComparisonOperator.LESS_THAN
+                        "x",
+                        ComparisonOperator.LESS_THAN,
+                        translator
                 );
 
         assertEquals(
-                ComparisonOperator.LESS_THAN,
-                boundary.getOperator()
+                10.0,
+                boundary.evaluate(createContext())
         );
     }
 
     @Test
-    void rejectsNullExpression() {
-        assertThrows(
-                NullPointerException.class,
-                () -> new RangeBoundary(
-                        null,
-                        ComparisonOperator.LESS_THAN
-                )
+    void evaluatesYCoordinate() {
+        RangeBoundary boundary =
+                new RangeBoundary(
+                        "y",
+                        ComparisonOperator.LESS_THAN,
+                        translator
+                );
+
+        assertEquals(
+                20.0,
+                boundary.evaluate(createContext())
         );
     }
 
     @Test
-    void rejectsNullOperator() {
-        assertThrows(
-                NullPointerException.class,
-                () -> new RangeBoundary(
+    void evaluatesImageWidth() {
+        RangeBoundary boundary =
+                new RangeBoundary(
                         "imageWidth",
-                        null
-                )
+                        ComparisonOperator.LESS_THAN,
+                        translator
+                );
+
+        assertEquals(
+                800.0,
+                boundary.evaluate(createContext())
+        );
+    }
+
+    @Test
+    void evaluatesCoordinateExpression() {
+        RangeBoundary boundary =
+                new RangeBoundary(
+                        "y + 10",
+                        ComparisonOperator.LESS_THAN,
+                        translator
+                );
+
+        assertEquals(
+                30.0,
+                boundary.evaluate(createContext())
+        );
+    }
+
+    @Test
+    void rejectsNullContext() {
+        RangeBoundary boundary =
+                new RangeBoundary(
+                        "x",
+                        ComparisonOperator.LESS_THAN,
+                        translator
+                );
+
+        assertThrows(
+                NullPointerException.class,
+                () -> boundary.evaluate(null)
         );
     }
 }

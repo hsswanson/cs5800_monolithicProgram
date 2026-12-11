@@ -1,15 +1,16 @@
 package imageEditor.symja;
 
 import org.matheclipse.core.eval.ExprEvaluator;
-import org.matheclipse.core.interfaces.IExpr;
 
 import java.util.Map;
 import java.util.Objects;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class SymjaEvaluator {
 
     public SymjaEvaluator() {
-        // Symja initializes its core through ExprEvaluator.
+        // Symja initialization occurs through ExprEvaluator.
     }
 
     public Object parse(String expression) {
@@ -25,7 +26,7 @@ public class SymjaEvaluator {
         }
 
         ExprEvaluator evaluator =
-                new ExprEvaluator(false, (short) 0);
+                new ExprEvaluator(true, (short) 0);
 
         return evaluator.parse(expression);
     }
@@ -44,28 +45,62 @@ public class SymjaEvaluator {
                 "Variables cannot be null."
         );
 
-        ExprEvaluator evaluator =
-                new ExprEvaluator(false, (short) 0);
-
-        for (Map.Entry<String, Double> entry
-                : variables.entrySet()) {
-
-            evaluator.defineVariable(
-                    entry.getKey(),
-                    entry.getValue()
+        if (expression.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Expression cannot be blank."
             );
         }
 
+        String numericExpression =
+                substituteVariables(
+                        expression,
+                        variables
+                );
+
+        ExprEvaluator evaluator =
+                new ExprEvaluator(true, (short) 0);
+
         double result =
-                evaluator.evalf(expression);
+                evaluator.evalf(numericExpression);
 
-        if (Double.isNaN(result)
-                || Double.isInfinite(result)) {
-
+        if (!Double.isFinite(result)) {
             throw new IllegalArgumentException(
                     "Expression did not produce a finite number: "
                             + expression
             );
+        }
+
+        return result;
+    }
+
+    private String substituteVariables(
+            String expression,
+            Map<String, Double> variables) {
+
+        String result = expression;
+
+        for (Map.Entry<String, Double> entry
+                : variables.entrySet()) {
+
+            String variableName =
+                    Pattern.quote(entry.getKey());
+
+            String replacement =
+                    Matcher.quoteReplacement(
+                            "("
+                                    + Double.toString(
+                                    entry.getValue()
+                            )
+                                    + ")"
+                    );
+
+            result =
+                    result.replaceAll(
+                            "\\b"
+                                    + variableName
+                                    + "\\b",
+                            replacement
+                    );
         }
 
         return result;
