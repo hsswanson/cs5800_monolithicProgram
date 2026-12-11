@@ -1,35 +1,92 @@
 package imageEditor.formula;
 
+import imageEditor.symja.FormulaTranslator;
+import imageEditor.symja.TranslatedExpression;
+
+import java.util.Objects;
+
 public class Formula {
 
-    private String expressionText;
-    private ColorChannel targetChannel;
-    private CoordinateRange xRange;
-    private CoordinateRange yRange;
-    private OverflowMode overflowMode;
+    private final String expressionText;
+    private final ColorChannel targetChannel;
+    private final CoordinateRange xRange;
+    private final CoordinateRange yRange;
+    private final OverflowMode overflowMode;
+    private final FormulaTranslator formulaTranslator;
+
+    private TranslatedExpression translatedExpression;
 
     public Formula(
             String expressionText,
             ColorChannel targetChannel,
             CoordinateRange xRange,
             CoordinateRange yRange,
-            OverflowMode overflowMode) {
+            OverflowMode overflowMode,
+            FormulaTranslator formulaTranslator) {
 
-        this.expressionText = expressionText;
-        this.targetChannel = targetChannel;
-        this.xRange = xRange;
-        this.yRange = yRange;
-        this.overflowMode = overflowMode;
+        this.expressionText = Objects.requireNonNull(
+                expressionText,
+                "Expression text cannot be null."
+        );
+
+        this.targetChannel = Objects.requireNonNull(
+                targetChannel,
+                "Target channel cannot be null."
+        );
+
+        this.xRange = Objects.requireNonNull(
+                xRange,
+                "X range cannot be null."
+        );
+
+        this.yRange = Objects.requireNonNull(
+                yRange,
+                "Y range cannot be null."
+        );
+
+        this.overflowMode = Objects.requireNonNull(
+                overflowMode,
+                "Overflow mode cannot be null."
+        );
+
+        this.formulaTranslator = Objects.requireNonNull(
+                formulaTranslator,
+                "Formula translator cannot be null."
+        );
     }
 
     public double evaluate(
             EvaluationContext context) {
-        return 0.0; // TODO
+
+        Objects.requireNonNull(
+                context,
+                "Evaluation context cannot be null."
+        );
+
+        if (translatedExpression == null) {
+            translatedExpression =
+                    formulaTranslator.translate(expressionText);
+        }
+
+        return translatedExpression.evaluate(context);
     }
 
     public boolean isPixelInRange(
             EvaluationContext context) {
-        return false; // TODO
+
+        Objects.requireNonNull(
+                context,
+                "Evaluation context cannot be null."
+        );
+
+        double x =
+                context.getVariable("x");
+
+        double y =
+                context.getVariable("y");
+
+        return xRange.contains(x, context)
+                && yRange.contains(y, context);
     }
 
     public String getExpressionText() {
@@ -51,4 +108,6 @@ public class Formula {
     public OverflowMode getOverflowMode() {
         return overflowMode;
     }
+
+
 }
