@@ -5,6 +5,6 @@ public final class ModuloOverflowMode
 
     @Override
     public int handle(double value) {
-        return 0; // TODO
+        return Math.floorMod((int) value, 256);
     }
 }

@@ -3,12 +3,28 @@ package imageEditor.validation;
 public class ImageDimensionValidator {
 
     public ImageDimensionValidator() {
-        // TODO
     }
 
     public ValidationResult validate(
             int width,
             int height) {
-        return null; // TODO
+
+        if (width <= 0 || height <= 0) {
+            return new ValidationResult(
+                    null,
+                    null,
+                    ValidationTarget.BACKGROUND_DIMENSIONS,
+                    false,
+                    "Image width and height must be greater than zero."
+            );
+        }
+
+        return new ValidationResult(
+                null,
+                null,
+                ValidationTarget.BACKGROUND_DIMENSIONS,
+                true,
+                "Image dimensions are valid."
+        );
     }
 }

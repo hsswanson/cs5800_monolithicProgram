@@ -1,0 +1,18 @@
+Symja for translator
+"For a normal Java desktop application, BufferedImage + Java2D + Swing is a very good starting point.
+ Use JavaFX or OpenGL/LWJGL only if you need highly interactive or GPU-accelerated rendering."
+
+ A sensible implementation order is:
+ 1. ClampOverflowMode
+ 2. ModuloOverflowMode
+ 3. ImageDimensionValidator
+ 4. EvaluationContext
+ 5. RedChannel, GreenChannel, and BlueChannel
+ 6. CoordinateRange and RangeBoundary
+ 7. Formula
+ 8. FormulaValidator
+ 9. FormulaEngine
+ 10. Symja integration
+ 11. Model and controller
+ 12. Swing user interface
+ This order starts with small, independent classes and postpones GUI and external-library complexity until the core behavior is tested.

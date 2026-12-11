@@ -1,3 +1,0 @@
-Symja for translator
-"For a normal Java desktop application, BufferedImage + Java2D + Swing is a very good starting point.
- Use JavaFX or OpenGL/LWJGL only if you need highly interactive or GPU-accelerated rendering."

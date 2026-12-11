@@ -5,6 +5,6 @@ public final class ClampOverflowMode
 
     @Override
     public int handle(double value) {
-        return 0; // TODO
+        return (int) Math.max(0, Math.min(255, value));
     }
 }
