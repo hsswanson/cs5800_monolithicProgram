@@ -1,0 +1,17 @@
+I am designing a Java program to make images.
+The program has a central panel that shows an image preview and a panel with controls.
+The panel allows for control of pixel RGB adjustments based on a formula provided by the user in the panel.
+The user can set a background color and size or load an image as the initial background.
+I will be using Symja to convert the formula string to something the program understands.
+The translator will need to be able to identify keywords for the max X value, max Y value, and the initial R/G/B.
+Each color (RGB) of a given pixel is controlled by one or more formulas.
+Each formula can have its X and Y ranges defined, with 0 to max X and 0 to max Y being the default.
+X and Y ranges can be defined in terms of Y or X respectively.
+Each formula can operate in either clamping or taking the modulo of 255 for over/underflow values, with a radio button to dictate which, clamping as default.
+Clicking add new formula adds another formula group to the existing formulas to the given color (RGB).
+Each of these formula groups have their own x and y ranges, formula string, and RGB range violation handling.
+Each formula is applied in order they are listed in the panel.
+The initial value refers to the RGB value before any adjustment is applied.
+The current value refers to the RGB value before each adjustment is applied.
+The image preview only updates when valid formulas are inputted into the formula field.
+The user can then save the previewed image.

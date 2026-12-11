@@ -1,0 +1,269 @@
+# Acceptance Cases
+
+## AC-01: Start the application
+
+**Given** the application is installed
+**When** the user starts the program
+**Then** the program displays an image preview panel and a formula control panel.
+
+---
+
+## AC-02: Create a background
+
+**Given** the editor is open
+**When** the user enters a valid width, height, and background color
+**Then** the program creates an image with those dimensions and color
+**And** stores it as `originalImage`.
+
+---
+
+## AC-03: Reject invalid background dimensions
+
+**Given** the editor is open
+**When** the user enters an invalid width or height
+**Then** the program displays a validation error
+**And** does not create the background image.
+
+---
+
+## AC-04: Load an image
+
+**Given** the editor is open
+**When** the user selects a valid image file
+**Then** the program loads the image
+**And** stores it as `originalImage`
+**And** determines its `imageWidth` and `imageHeight`.
+
+---
+
+## AC-05: Reject an invalid image file
+
+**Given** the editor is open
+**When** the user selects an unreadable or unsupported file
+**Then** the program displays an error
+**And** leaves the current image unchanged.
+
+---
+
+## AC-06: Add a new formula
+
+**Given** an original image exists
+**When** the user clicks **Add New Formula**
+**Then** the program adds a formula to the end of the formula list
+**And** sets its default target channel to red
+**And** sets its default overflow mode to clamping
+**And** sets its default ranges to:
+
+```text
+0 <= x < imageWidth
+0 <= y < imageHeight
+```
+
+---
+
+## AC-07: Edit a formula
+
+**Given** a formula group exists
+**When** the user edits its formula text, ranges, color, or overflow mode
+**Then** the program replaces the formula group with the edited values
+**And** validates the complete formula list.
+
+---
+
+## AC-08: Select a color channel
+
+**Given** a formula group exists
+**When** the user selects red, green, or blue from the color menu
+**Then** the formula modifies only the selected color channel.
+
+---
+
+## AC-09: Reorder formulas
+
+**Given** at least two formulas exist
+**When** the user clicks an up or down arrow
+**Then** the formula moves one position in the single formula list
+**And** the new order determines the application order.
+
+---
+
+## AC-10: Remove a formula
+
+**Given** a formula group exists
+**When** the user clicks its remove button
+**Then** the program removes the formula from the list
+**And** validates the remaining formulas.
+
+---
+
+## AC-11: Validate a valid formula
+
+**Given** a formula contains valid syntax and supported variables
+**When** the program validates the formula
+**Then** Symja accepts the expression
+**And** the formula is marked valid.
+
+---
+
+## AC-12: Reject an invalid formula
+
+**Given** a formula contains invalid syntax or an unsupported variable
+**When** the program validates the formula
+**Then** the formula is marked invalid
+**And** the corresponding formula row is highlighted
+**And** saving is disabled
+**And** the preview is not updated.
+
+---
+
+## AC-13: Validate coordinate-dependent ranges
+
+**Given** a formula has these ranges:
+
+```text
+X range: 0 < x < y
+Y range: 0 < y < x
+```
+
+**When** the program validates the ranges
+**Then** both ranges are recognized as syntactically valid
+**And** `<` is treated as exclusive.
+
+The formula may apply to no pixels because no pixel can satisfy both conditions.
+
+---
+
+## AC-14: Validate inclusive ranges
+
+**Given** a formula has a range such as:
+
+```text
+0 <= x <= y
+```
+
+**When** the program validates the range
+**Then** both boundaries are treated as inclusive.
+
+---
+
+## AC-15: Reject an invalid range
+
+**Given** a formula contains malformed range syntax or an unsupported variable
+**When** the program validates the range
+**Then** the invalid range is identified
+**And** the corresponding range control is highlighted
+**And** the preview is not updated
+**And** saving is disabled.
+
+---
+
+## AC-16: Validate all formulas before preview generation
+
+**Given** multiple formulas exist
+**When** one or more formulas or ranges are invalid
+**Then** the program identifies all invalid formulas and ranges
+**And** does not apply any formulas
+**And** does not update the preview.
+
+---
+
+## AC-17: Apply formulas in list order
+
+**Given** all formulas and ranges are valid
+**When** the program updates the preview
+**Then** it applies every formula in the order shown in the single formula list.
+
+For example:
+
+```text
+1. Red formula
+2. Blue formula
+3. Red formula
+4. Green formula
+```
+
+The second red formula receives the current red value produced by the first red formula.
+
+---
+
+## AC-18: Use initial and current RGB values
+
+**Given** a pixel has original values:
+
+```text
+initialRed = 100
+initialGreen = 120
+initialBlue = 140
+```
+
+**When** formulas are applied
+**Then** the initial values remain unchanged
+**And** the current values represent the values immediately before the current formula.
+
+---
+
+## AC-19: Use image variables
+
+**Given** an image has a known width and height
+**When** a formula references `x`, `y`, `imageWidth`, or `imageHeight`
+**Then** the program supplies the correct values for the current pixel and image.
+
+---
+
+## AC-20: Clamp an out-of-range result
+
+**Given** a formula produces a value below `0` or above `255`
+**And** clamping is selected
+**When** the formula is applied
+**Then** the program restricts the result to the range `0–255`.
+
+---
+
+## AC-21: Apply modulo overflow handling
+
+**Given** a formula produces a value outside `0–255`
+**And** modulo mode is selected
+**When** the formula is applied
+**Then** the program applies modulo `256`
+**And** produces a valid RGB value.
+
+---
+
+## AC-22: Generate a valid preview
+
+**Given** an original image exists
+**And** every formula and range is valid
+**When** the formula configuration changes
+**Then** the program starts with `originalImage`
+**And** applies every formula in list order
+**And** stores the result as `previewImage`
+**And** displays the updated preview
+**And** enables saving.
+
+---
+
+## AC-23: Do not repeatedly modify the preview
+
+**Given** a preview has already been generated
+**When** the user changes a formula and generates another preview
+**Then** the program starts again from `originalImage`
+**And** does not apply formulas to the previous `previewImage`.
+
+---
+
+## AC-24: Save a valid preview
+
+**Given** a valid preview exists
+**And** saving is enabled
+**When** the user selects a file and clicks **Save**
+**Then** the program saves `previewImage` to the selected location.
+
+---
+
+## AC-25: Prevent saving invalid results
+
+**Given** a formula or range becomes invalid
+**When** validation fails
+**Then** the program highlights the invalid input
+**And** disables saving
+**And** prevents the invalid preview from being saved.

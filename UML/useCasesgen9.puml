@@ -1,0 +1,131 @@
+@startuml
+left to right direction
+
+actor User
+actor Symja
+actor "File System" as FileSystem
+
+rectangle "Image Formula Editor" {
+
+    usecase "Start Image Editor" as UC_Start
+
+    usecase "Create Background" as UC_CreateBackground
+    usecase "Load Image Background" as UC_LoadBackground
+    usecase "Validate Image Dimensions" as UC_ValidateDimensions
+    usecase "Read Image File" as UC_ReadImage
+
+    usecase "Add New Formula" as UC_AddFormula
+    usecase "Edit Formula" as UC_EditFormula
+    usecase "Remove Formula" as UC_RemoveFormula
+    usecase "Reorder Formulas" as UC_ReorderFormula
+    usecase "Replace Formula" as UC_ReplaceFormula
+
+    usecase "Validate Formula Configuration" as UC_ValidateFormulas
+    usecase "Display Validation Errors" as UC_DisplayErrors
+    usecase "Update Save Availability" as UC_UpdateSave
+
+    usecase "Update Image Preview" as UC_UpdatePreview
+    usecase "Apply Formula Groups" as UC_ApplyFormulas
+    usecase "Evaluate Formula for Pixel" as UC_EvaluatePixel
+    usecase "Handle Color Range Violation" as UC_HandleRange
+
+    usecase "Save Previewed Image" as UC_SaveImage
+}
+
+' User interactions
+User --> UC_Start
+
+User --> UC_CreateBackground
+User --> UC_LoadBackground
+
+User --> UC_AddFormula
+User --> UC_EditFormula
+User --> UC_RemoveFormula
+User --> UC_ReorderFormula
+User --> UC_ReplaceFormula
+
+User --> UC_SaveImage
+
+' Background creation and loading
+UC_CreateBackground ..> UC_ValidateDimensions : <<include>>
+UC_CreateBackground ..> UC_UpdatePreview : <<include>>
+
+UC_LoadBackground ..> UC_ReadImage : <<include>>
+UC_LoadBackground ..> UC_UpdatePreview : <<include>>
+
+' Formula changes trigger preview processing
+UC_AddFormula ..> UC_UpdatePreview : <<include>>
+UC_EditFormula ..> UC_UpdatePreview : <<include>>
+UC_RemoveFormula ..> UC_UpdatePreview : <<include>>
+UC_ReorderFormula ..> UC_UpdatePreview : <<include>>
+UC_ReplaceFormula ..> UC_UpdatePreview : <<include>>
+
+' Preview processing
+UC_UpdatePreview ..> UC_ValidateFormulas : <<include>>
+UC_UpdatePreview ..> UC_ApplyFormulas : <<include>>
+
+UC_ApplyFormulas ..> UC_EvaluatePixel : <<include>>
+UC_EvaluatePixel ..> UC_HandleRange : <<include>>
+
+' Validation results
+UC_ValidateFormulas ..> UC_DisplayErrors : <<include>>
+UC_ValidateFormulas ..> UC_UpdateSave : <<include>>
+
+' External systems
+Symja --> UC_ValidateFormulas
+Symja --> UC_EvaluatePixel
+
+FileSystem --> UC_ReadImage
+UC_SaveImage --> FileSystem
+
+note right of UC_UpdatePreview
+Processing occurs only when
+all formulas and ranges are valid.
+
+Every update starts from
+originalImage.
+
+Formulas are applied in
+single-list order.
+end note
+
+note right of UC_ValidateFormulas
+Supported variables include:
+
+x
+y
+imageWidth
+imageHeight
+initialRed
+initialGreen
+initialBlue
+currentRed
+currentGreen
+currentBlue
+end note
+
+note right of UC_ApplyFormulas
+Each formula has:
+
+- Target color channel
+- Formula expression
+- X range
+- Y range
+- Overflow mode
+end note
+
+note right of UC_HandleRange
+Clamp:
+restrict result to 0–255.
+
+Modulo:
+apply modulo 256.
+end note
+
+note right of UC_SaveImage
+Saving is enabled only when
+the current configuration is valid
+and a valid preview exists.
+end note
+
+@enduml

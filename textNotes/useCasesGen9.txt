@@ -1,0 +1,303 @@
+# Actors
+
+- **User** — creates, edits, and saves images.
+- **Symja** — parses and evaluates formula expressions.
+- **File System** — provides input files and stores output images.
+
+# UC-01: Start Image Editor
+
+**Primary actor:** User
+
+**Main flow:**
+
+1. The user starts the application.
+2. The application creates the controller, model, validator, formula engine, and user interface.
+3. The application displays the image preview and control panel.
+
+**Postcondition:** The editor is ready for use.
+
+---
+
+# UC-02: Create Background
+
+**Primary actor:** User
+
+**Preconditions:** The editor is running.
+
+**Main flow:**
+
+1. The user enters an image width.
+2. The user enters an image height.
+3. The user selects a background color.
+4. The user confirms the background settings.
+5. The program validates the dimensions.
+6. The program creates the original image.
+7. The program validates the current formula list.
+8. If the formulas are valid, the program updates the preview.
+
+**Alternative flows:**
+
+- If the width or height is invalid, the program displays an error.
+- If the formulas are invalid, the program highlights the invalid formulas and does not update the preview.
+- If no formulas exist, the original background is displayed as the preview.
+
+**Postcondition:** A new original image exists.
+
+---
+
+# UC-03: Load Image Background
+
+**Primary actor:** User
+**Supporting actor:** File System
+
+**Preconditions:** The editor is running.
+
+**Main flow:**
+
+1. The user chooses **Load Image**.
+2. The program displays a file-selection dialog.
+3. The user selects an image file.
+4. The program loads the image.
+5. The program stores it as `originalImage`.
+6. The program determines the image width and height.
+7. The program validates the current formula list.
+8. If the formulas are valid, the program updates the preview.
+
+**Alternative flows:**
+
+- If the file cannot be opened, the program displays an error.
+- If the file format is unsupported, the program displays an error.
+- If the formulas are invalid, the program highlights the invalid formulas and does not update the preview.
+- If the user cancels, the current image remains unchanged.
+
+**Postcondition:** The selected image becomes the new original image.
+
+---
+
+# UC-04: Add New Formula
+
+**Primary actor:** User
+
+**Preconditions:** An original image exists.
+
+**Main flow:**
+
+1. The user clicks **Add New Formula**.
+2. The program creates a new formula group.
+3. The program assigns the default red color channel.
+4. The program sets the default overflow mode to clamping.
+5. The program sets the default ranges to:
+
+```text
+0 <= x < imageWidth
+0 <= y < imageHeight
+```
+
+6. The program adds the formula to the end of the single formula list.
+7. The program displays the new formula row.
+
+**Postcondition:** A new formula group exists in the formula list.
+
+---
+
+# UC-05: Edit Formula
+
+**Primary actor:** User
+
+**Preconditions:** A formula group exists.
+
+**Main flow:**
+
+1. The user edits the formula expression text.
+2. The user edits the X range.
+3. The user edits the Y range.
+4. The user selects a target color:
+   - Red
+   - Green
+   - Blue
+5. The user selects an overflow mode:
+   - Clamp
+   - Modulo 256
+6. The program replaces the formula with the edited formula.
+7. The program requests validation of the complete formula list.
+
+**Postcondition:** The selected formula group contains the user’s new settings.
+
+---
+
+# UC-06: Remove Formula
+
+**Primary actor:** User
+
+**Preconditions:** At least one formula group exists.
+
+**Main flow:**
+
+1. The user clicks the remove button for a formula row.
+2. The program removes the formula from the single formula list.
+3. The program preserves the order of the remaining formulas.
+4. The program validates the remaining formulas.
+
+**Postcondition:** The selected formula is removed.
+
+---
+
+# UC-07: Reorder Formulas
+
+**Primary actor:** User
+
+**Preconditions:** At least two formula groups exist.
+
+**Main flow:**
+
+1. The user clicks the up or down arrow on a formula row.
+2. The program moves the formula one position in the single formula list.
+3. The program updates the displayed order.
+4. The program validates the formula list.
+
+**Postcondition:** The formulas are stored and displayed in the new order.
+
+---
+
+# UC-08: Replace Formula
+
+**Primary actor:** User
+
+**Preconditions:** A formula group exists.
+
+**Main flow:**
+
+1. The user finishes editing a formula row.
+2. The program creates a new `Formula` object from the row’s controls.
+3. The program replaces the existing formula at the same list position.
+4. The program validates the complete formula list.
+
+**Postcondition:** The formula is replaced without changing its position.
+
+---
+
+# UC-09: Validate Formula Configuration
+
+**Primary actor:** User
+**Supporting actor:** Symja
+
+**Preconditions:** A formula list exists or a formula has changed.
+
+**Main flow:**
+
+1. The program validates every formula in the list.
+2. The program validates every formula expression.
+3. The program validates all referenced variables.
+4. The program validates the X and Y range expressions.
+5. The program identifies `<`, `<=`, `>`, and `>=` operators.
+6. The program validates that only supported variables are used.
+7. Symja parses the mathematical expressions.
+8. The program collects all validation results.
+9. The program notifies listeners exactly once.
+
+**Valid variables include:**
+
+```text
+x
+y
+imageWidth
+imageHeight
+initialRed
+initialGreen
+initialBlue
+currentRed
+currentGreen
+currentBlue
+```
+
+**Alternative flows:**
+
+- If a formula expression is invalid, the corresponding formula is identified.
+- If an X range is invalid, the corresponding X range is identified.
+- If a Y range is invalid, the corresponding Y range is identified.
+- If an unsupported variable is used, the program identifies the invalid variable.
+- If any validation fails, the program reports all validation failures together.
+
+**Postcondition:** The program reports either that all formulas are valid or identifies every invalid formula or range.
+
+---
+
+# UC-10: Update Image Preview
+
+**Primary actor:** User
+**Supporting actor:** Symja
+
+**Preconditions:** An original image exists.
+
+**Main flow:**
+
+1. A formula or image setting changes.
+2. The program validates all formulas and ranges.
+3. If validation fails, the program highlights the invalid controls.
+4. The program disables saving.
+5. If validation succeeds, the program begins with `originalImage`.
+6. The program processes every pixel.
+7. The program applies formulas in the order they appear in the single formula list.
+8. Each formula modifies its selected target channel.
+9. Each formula checks its X and Y ranges.
+10. The program applies the selected overflow mode.
+11. The program stores the result as `previewImage`.
+12. The program updates the image preview.
+13. The program enables saving.
+
+**Formula variables:**
+
+- `initialRed`, `initialGreen`, and `initialBlue` are the values from the original image.
+- `currentRed`, `currentGreen`, and `currentBlue` are the values immediately before the current formula.
+- Formula results update the appropriate current color value.
+
+**Postcondition:** The preview displays the result of the complete valid formula list.
+
+---
+
+# UC-11: Handle Color Range Violation
+
+**Supporting actor:** Formula Engine
+
+**Trigger:** A formula produces a value outside `0–255`.
+
+**Main flow:**
+
+1. The formula produces a color value.
+2. The program checks the formula’s overflow mode.
+3. If clamping is selected, the program restricts the result to `0–255`.
+4. If modulo is selected, the program applies modulo `256`.
+5. The program stores the resulting valid color value.
+
+**Postcondition:** The color value is within the valid RGB range.
+
+---
+
+# UC-12: Save Previewed Image
+
+**Primary actor:** User
+**Supporting actor:** File System
+
+**Preconditions:**
+
+- An original image exists.
+- All formulas and ranges are valid.
+- A valid preview exists.
+- Saving is enabled.
+
+**Main flow:**
+
+1. The user chooses **Save Image**.
+2. The program displays a file-save dialog.
+3. The user selects a file name and location.
+4. The program saves `previewImage`.
+5. The program confirms that the image was saved.
+
+**Alternative flows:**
+
+- If formulas become invalid, saving is disabled.
+- If the user cancels, no file is saved.
+- If the file cannot be written, the program displays an error.
+- If the destination file already exists, the program requests overwrite confirmation.
+
+**Postcondition:** The current valid preview is saved as an image file.
