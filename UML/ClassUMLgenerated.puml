@@ -1,0 +1,117 @@
+@startuml
+
+class ImageEditorWindow {
+    - previewPanel: ImagePreviewPanel
+    - controlPanel: ControlPanel
+    - imageModel: ImageModel
+}
+
+class ImagePreviewPanel {
+    - imageModel: ImageModel
+    + refreshPreview(): void
+}
+
+class ControlPanel {
+    - formulaRows: List<FormulaRow>
+    - backgroundControls: BackgroundControls
+    + addFormula(channel: ColorChannel): void
+    + applyFormulas(): void
+}
+
+class FormulaRow {
+    - formula: Formula
+    + editFormula(): void
+    + removeFormula(): void
+}
+
+class BackgroundControls {
+    + chooseColor(): Color
+    + loadImage(): BufferedImage
+}
+
+class ImageModel {
+    - image: BufferedImage
+    - formulas: List<Formula>
+    + createBackground(color: Color): void
+    + loadBackground(image: BufferedImage): void
+    + applyFormulas(): void
+    + getPixel(x: int, y: int): Color
+    + setPixel(x: int, y: int, color: Color): void
+}
+
+class Formula {
+    - expressionText: String
+    - targetChannel: ColorChannel
+    - xRange: ValueRange
+    - yRange: ValueRange
+    - overflowMode: OverflowMode
+    - order: int
+    + evaluate(context: EvaluationContext): int
+}
+
+class ValueRange {
+    - minimum: double
+    - maximum: double
+    + contains(value: double): boolean
+}
+
+class EvaluationContext {
+    - x: int
+    - y: int
+    - maxX: int
+    - maxY: int
+    - initialRed: int
+    - initialGreen: int
+    - initialBlue: int
+    - currentRed: int
+    - currentGreen: int
+    - currentBlue: int
+}
+
+class FormulaTranslator {
+    + translate(expression: String): TranslatedFormula
+    + isValid(expression: String): boolean
+}
+
+class TranslatedFormula {
+    - expression: String
+    + evaluate(context: EvaluationContext): double
+}
+
+class FormulaEngine {
+    - translator: FormulaTranslator
+    + apply(formulas: List<Formula>, image: BufferedImage): BufferedImage
+}
+
+enum ColorChannel {
+    RED
+    GREEN
+    BLUE
+}
+
+enum OverflowMode {
+    CLAMP
+    MODULO
+}
+
+ImageEditorWindow *-- ImagePreviewPanel
+ImageEditorWindow *-- ControlPanel
+ImageEditorWindow *-- ImageModel
+
+ControlPanel *-- "many" FormulaRow
+ControlPanel *-- BackgroundControls
+FormulaRow *-- Formula
+
+ImageModel o-- "many" Formula
+ImageModel --> FormulaEngine
+
+Formula --> ColorChannel
+Formula --> OverflowMode
+Formula *-- "2" ValueRange
+
+FormulaEngine --> FormulaTranslator
+FormulaTranslator --> TranslatedFormula
+TranslatedFormula --> EvaluationContext
+Formula --> EvaluationContext
+
+@enduml

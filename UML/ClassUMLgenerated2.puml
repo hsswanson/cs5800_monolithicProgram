@@ -1,0 +1,155 @@
+@startuml
+
+class ImageEditorWindow {
+    - previewPanel: ImagePreviewPanel
+    - controlPanel: ControlPanel
+    - imageModel: ImageModel
+}
+
+class ImagePreviewPanel {
+    - imageModel: ImageModel
+    + refreshPreview(): void
+}
+
+class ControlPanel {
+    - redFormulaRows: List<FormulaRow>
+    - greenFormulaRows: List<FormulaRow>
+    - blueFormulaRows: List<FormulaRow>
+    - backgroundControls: BackgroundControls
+
+    + addRedFormula(): void
+    + addGreenFormula(): void
+    + addBlueFormula(): void
+    + applyFormulas(): void
+}
+
+class FormulaRow {
+    - formula: Formula
+    + editFormula(): void
+    + removeFormula(): void
+}
+
+class BackgroundControls {
+    + chooseColor(): Color
+    + loadImage(): BufferedImage
+}
+
+class ImageModel {
+    - image: BufferedImage
+    - redFormulas: List<Formula>
+    - greenFormulas: List<Formula>
+    - blueFormulas: List<Formula>
+
+    + createBackground(color: Color): void
+    + loadBackground(image: BufferedImage): void
+    + applyFormulas(): void
+    + getPixel(x: int, y: int): Color
+    + setPixel(x: int, y: int, color: Color): void
+}
+
+class Formula {
+    - expressionText: String
+    - xRange: CoordinateRange
+    - yRange: CoordinateRange
+    - overflowMode: OverflowMode
+    - order: int
+
+    + evaluate(context: EvaluationContext): int
+}
+
+class CoordinateRange {
+    - minimumExpression: String
+    - maximumExpression: String
+    - translator: FormulaTranslator
+
+    + getMinimum(context: EvaluationContext): double
+    + getMaximum(context: EvaluationContext): double
+    + contains(value: double, context: EvaluationContext): boolean
+}
+
+class EvaluationContext {
+    - x: int
+    - y: int
+    - maxX: int
+    - maxY: int
+    - initialRed: int
+    - initialGreen: int
+    - initialBlue: int
+    - currentRed: int
+    - currentGreen: int
+    - currentBlue: int
+}
+
+class FormulaTranslator {
+    + translate(expression: String): TranslatedFormula
+    + isValid(expression: String): boolean
+}
+
+class TranslatedFormula {
+    - expression: String
+    + evaluate(context: EvaluationContext): double
+}
+
+class FormulaEngine {
+    - translator: FormulaTranslator
+
+    + apply(
+        formulas: List<Formula>,
+        image: BufferedImage
+    ): BufferedImage
+}
+
+class RangeDependencyValidator {
+    + validate(formula: Formula): ValidationResult
+    + containsCircularDependency(formula: Formula): boolean
+}
+
+class ValidationResult {
+    - valid: boolean
+    - message: String
+}
+
+enum OverflowMode {
+    CLAMP
+    MODULO
+}
+
+ImageEditorWindow *-- ImagePreviewPanel
+ImageEditorWindow *-- ControlPanel
+ImageEditorWindow *-- ImageModel
+
+ControlPanel *-- "many" redFormulaRows: FormulaRow
+ControlPanel *-- "many" greenFormulaRows: FormulaRow
+ControlPanel *-- "many" blueFormulaRows: FormulaRow
+ControlPanel *-- BackgroundControls
+
+FormulaRow *-- Formula
+
+ImageModel o-- "many" redFormulas: Formula
+ImageModel o-- "many" greenFormulas: Formula
+ImageModel o-- "many" blueFormulas: Formula
+
+Formula *-- CoordinateRange : xRange
+Formula *-- CoordinateRange : yRange
+Formula --> OverflowMode
+
+CoordinateRange --> FormulaTranslator
+CoordinateRange --> EvaluationContext
+
+Formula --> EvaluationContext
+FormulaTranslator --> TranslatedFormula
+TranslatedFormula --> EvaluationContext
+
+ImageModel --> FormulaEngine
+FormulaEngine --> FormulaTranslator
+Formula --> RangeDependencyValidator
+RangeDependencyValidator --> ValidationResult
+
+note right of CoordinateRange
+Range expressions may reference:
+x, y, maxX, maxY,
+initialRed, initialGreen,
+initialBlue
+end note
+
+@enduml

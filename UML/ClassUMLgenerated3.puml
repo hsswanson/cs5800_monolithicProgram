@@ -1,0 +1,323 @@
+@startuml
+skinparam classAttributeIconSize 0
+left to right direction
+
+package "User Interface" {
+
+    class ImageEditorFrame {
+        - previewPanel: ImagePreviewPanel
+        - controlPanel: ControlPanel
+        - imageModel: ImageModel
+        + start(): void
+    }
+
+    class ImagePreviewPanel {
+        - imageModel: ImageModel
+        + updatePreview(image: BufferedImage): void
+    }
+
+    class ControlPanel {
+        - formulaPanel: FormulaListPanel
+        - backgroundControls: BackgroundControls
+        - imageModel: ImageModel
+
+        + addFormula(): void
+        + updatePreview(): void
+        + saveImage(): void
+    }
+
+    class FormulaListPanel {
+        - formulaRows: List<FormulaRow>
+
+        + addFormula(): void
+        + removeFormula(row: FormulaRow): void
+        + moveFormulaUp(row: FormulaRow): void
+        + moveFormulaDown(row: FormulaRow): void
+        + getFormulas(): List<Formula>
+    }
+
+    class FormulaRow {
+        - formula: Formula
+        - formulaField: String
+        - xRangeField: String
+        - yRangeField: String
+        - colorSelection: ColorChannel
+        - overflowModeSelection: OverflowMode
+
+        + getFormula(): Formula
+        + validate(): ValidationResult
+    }
+
+    class BackgroundControls {
+        + createBackground(): void
+        + chooseBackgroundColor(): Color
+        + chooseImageFile(): File
+        + chooseSaveFile(): File
+    }
+}
+
+package "Image Model" {
+
+    class ImageModel {
+        - originalImage: BufferedImage
+        - previewImage: BufferedImage
+        - formulas: List<Formula>
+
+        + createBackground(
+            width: int,
+            height: int,
+            color: Color
+        ): void
+
+        + loadImage(file: File): void
+        + getOriginalImage(): BufferedImage
+        + getPreviewImage(): BufferedImage
+        + setPreviewImage(image: BufferedImage): void
+        + getMaxX(): int
+        + getMaxY(): int
+    }
+}
+
+package "Formula Processing" {
+
+    class Formula {
+        - expressionText: String
+        - targetChannel: ColorChannel
+        - xRange: CoordinateRange
+        - yRange: CoordinateRange
+        - overflowMode: OverflowMode
+        - order: int
+
+        + evaluate(context: EvaluationContext): double
+        + isPixelInRange(context: EvaluationContext): boolean
+    }
+
+    class CoordinateRange {
+        - minimumExpression: String
+        - maximumExpression: String
+
+        + getMinimum(context: EvaluationContext): double
+        + getMaximum(context: EvaluationContext): double
+        + contains(
+            value: double,
+            context: EvaluationContext
+        ): boolean
+    }
+
+    class EvaluationContext {
+        - x: int
+        - y: int
+        - maxX: int
+        - maxY: int
+        - initialRed: int
+        - initialGreen: int
+        - initialBlue: int
+        - currentRed: int
+        - currentGreen: int
+        - currentBlue: int
+
+        + getVariable(name: String): double
+    }
+
+    class FormulaEngine {
+        - formulaValidator: FormulaValidator
+        - formulaTranslator: FormulaTranslator
+
+        + applyFormulas(
+            image: BufferedImage,
+            formulas: List<Formula>
+        ): BufferedImage
+
+        + evaluatePixel(
+            x: int,
+            y: int,
+            context: EvaluationContext,
+            formulas: List<Formula>
+        ): Color
+    }
+
+    abstract class OverflowMode {
+        + handle(value: double): int
+    }
+
+    class ClampOverflowMode {
+        + handle(value: double): int
+    }
+
+    class ModuloOverflowMode {
+        + handle(value: double): int
+    }
+}
+
+package "Validation" {
+
+    class FormulaValidator {
+        - formulaTranslator: FormulaTranslator
+        - rangeDependencyValidator: RangeDependencyValidator
+
+        + validate(formula: Formula): ValidationResult
+        + validateAll(
+            formulas: List<Formula>
+        ): List<ValidationResult>
+    }
+
+    class RangeDependencyValidator {
+        + validate(formula: Formula): ValidationResult
+        + containsCircularDependency(
+            formula: Formula
+        ): boolean
+    }
+
+    class ValidationResult {
+        - valid: boolean
+        - message: String
+
+        + isValid(): boolean
+        + getMessage(): String
+    }
+}
+
+package "Symja Integration" {
+
+    interface FormulaTranslator {
+        + translate(
+            expression: String
+        ): TranslatedExpression
+
+        + isValid(
+            expression: String
+        ): boolean
+    }
+
+    class SymjaFormulaTranslator {
+        - symjaEvaluator: SymjaEvaluator
+
+        + translate(
+            expression: String
+        ): TranslatedExpression
+
+        + isValid(
+            expression: String
+        ): boolean
+    }
+
+    class TranslatedExpression {
+        - expression: String
+
+        + evaluate(
+            context: EvaluationContext
+        ): double
+    }
+
+    class SymjaEvaluator {
+        + parse(expression: String): Object
+        + evaluate(
+            expression: String,
+            variables: Map<String, Double>
+        ): double
+    }
+}
+
+package "File Operations" {
+
+    class ImageLoader {
+        + load(file: File): BufferedImage
+    }
+
+    class ImageSaver {
+        + save(
+            image: BufferedImage,
+            file: File
+        ): void
+    }
+}
+
+enum ColorChannel {
+    RED
+    GREEN
+    BLUE
+}
+
+' User interface relationships
+ImageEditorFrame *-- ImagePreviewPanel
+ImageEditorFrame *-- ControlPanel
+ImageEditorFrame *-- ImageModel
+
+ControlPanel *-- FormulaListPanel
+ControlPanel *-- BackgroundControls
+FormulaListPanel o-- "many" FormulaRow
+FormulaRow *-- Formula
+
+ControlPanel --> ImageModel
+ImagePreviewPanel --> ImageModel
+
+' Image model relationships
+ImageModel o-- "many" Formula
+ImageModel --> ImageLoader
+ImageModel --> FormulaEngine
+
+' Formula processing relationships
+FormulaRow --> ColorChannel
+FormulaRow --> OverflowMode
+
+Formula --> ColorChannel
+Formula *-- CoordinateRange : xRange
+Formula *-- CoordinateRange : yRange
+Formula *-- OverflowMode
+Formula --> EvaluationContext
+
+FormulaEngine --> Formula
+FormulaEngine --> EvaluationContext
+FormulaEngine --> FormulaValidator
+FormulaEngine --> FormulaTranslator
+
+CoordinateRange --> FormulaTranslator
+CoordinateRange --> EvaluationContext
+
+OverflowMode <|-- ClampOverflowMode
+OverflowMode <|-- ModuloOverflowMode
+
+' Validation relationships
+FormulaValidator --> FormulaTranslator
+FormulaValidator --> RangeDependencyValidator
+FormulaValidator --> ValidationResult
+RangeDependencyValidator --> Formula
+RangeDependencyValidator --> ValidationResult
+
+' Symja relationships
+SymjaFormulaTranslator ..|> FormulaTranslator
+SymjaFormulaTranslator --> SymjaEvaluator
+SymjaFormulaTranslator --> TranslatedExpression
+TranslatedExpression --> EvaluationContext
+
+' File relationships
+BackgroundControls --> ImageLoader
+BackgroundControls --> ImageSaver
+ImageSaver --> ImageModel
+
+note right of Formula
+Each formula has:
+
+- Target color channel
+- Formula expression
+- X range
+- Y range
+- Overflow mode
+- List order
+end note
+
+note right of OverflowMode
+OverflowMode is selected by
+the formula row's radio buttons.
+end note
+
+note right of FormulaEngine
+Processing order:
+
+1. Validate formulas
+2. Process pixels
+3. Apply formulas in list order
+4. Update the preview
+end note
+
+@enduml

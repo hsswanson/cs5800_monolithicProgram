@@ -1,0 +1,25 @@
+@startuml
+
+actor User
+participant "Control Panel" as ControlPanel
+participant "Formula Validator" as Validator
+participant "Formula Engine" as Engine
+participant "Image Preview" as Preview
+participant Symja
+
+User -> ControlPanel: Enter or modify formula
+ControlPanel -> Validator: Validate all formulas
+Validator -> Symja: Parse and validate expressions
+Symja --> Validator: Validation result
+
+alt Formulas are invalid
+    Validator --> ControlPanel: Report validation errors
+    ControlPanel -> Preview: Keep previous preview
+else Formulas are valid
+    Validator --> ControlPanel: Validation successful
+    ControlPanel -> Engine: Apply formulas to image
+    Engine --> ControlPanel: Return processed image
+    ControlPanel -> Preview: Display processed image
+end
+
+@enduml

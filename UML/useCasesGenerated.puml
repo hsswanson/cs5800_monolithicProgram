@@ -1,0 +1,106 @@
+@startuml
+left to right direction
+
+actor User
+actor Symja
+actor "File System" as FileSystem
+
+rectangle "Image Formula Editor" {
+
+    usecase "Start Image Editor" as UC_Start
+
+    usecase "Create Background" as UC_CreateBackground
+    usecase "Load Image Background" as UC_LoadBackground
+
+    usecase "Add Formula Group" as UC_AddFormula
+    usecase "Define Formula Group" as UC_DefineFormula
+    usecase "Remove Formula Group" as UC_RemoveFormula
+    usecase "Reorder Formula Groups" as UC_ReorderFormula
+
+    usecase "Validate Formula" as UC_Validate
+    usecase "Check Range Dependencies" as UC_CheckDependencies
+
+    usecase "Update Image Preview" as UC_UpdatePreview
+    usecase "Apply Formula Groups" as UC_ApplyFormulas
+    usecase "Evaluate Formula for Pixel" as UC_EvaluatePixel
+    usecase "Handle Color Range Violation" as UC_HandleRange
+
+    usecase "Save Previewed Image" as UC_SaveImage
+}
+
+User --> UC_Start
+
+User --> UC_CreateBackground
+User --> UC_LoadBackground
+
+User --> UC_AddFormula
+User --> UC_DefineFormula
+User --> UC_RemoveFormula
+User --> UC_ReorderFormula
+
+User --> UC_UpdatePreview
+User --> UC_SaveImage
+
+UC_DefineFormula ..> UC_Validate : <<include>>
+UC_Validate ..> UC_CheckDependencies : <<include>>
+Symja --> UC_Validate
+Symja --> UC_CheckDependencies
+
+UC_UpdatePreview ..> UC_Validate : <<include>>
+UC_UpdatePreview ..> UC_ApplyFormulas : <<include>>
+note right of UC_UpdatePreview
+Execution order:
+
+1. Validate formulas
+2. Apply valid formulas
+3. Update image preview
+
+If validation fails, formula
+application and preview update
+do not occur.
+end note
+
+UC_ApplyFormulas ..> UC_EvaluatePixel : <<include>>
+UC_EvaluatePixel ..> UC_HandleRange : <<include>>
+
+UC_CreateBackground ..> UC_UpdatePreview : <<include>>
+UC_LoadBackground ..> UC_UpdatePreview : <<include>>
+UC_AddFormula ..> UC_UpdatePreview : <<include>>
+UC_RemoveFormula ..> UC_UpdatePreview : <<include>>
+UC_ReorderFormula ..> UC_UpdatePreview : <<include>>
+
+UC_SaveImage --> FileSystem
+UC_LoadBackground --> FileSystem
+
+note right of UC_ApplyFormulas
+Formulas are applied in panel order.
+
+Initial RGB values are the values
+before any adjustment.
+
+Current RGB values are the values
+before the current adjustment.
+end note
+
+note right of UC_EvaluatePixel
+Each formula may define:
+
+- An X range
+- A Y range
+- A formula expression
+- Clamp or modulo handling
+
+Range expressions may use
+the pixel's X and Y coordinates.
+end note
+
+note right of UC_HandleRange
+Clamp:
+restrict result to 0 through 255.
+
+Modulo:
+apply modulo handling for
+values outside the color range.
+end note
+
+@enduml
