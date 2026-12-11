@@ -1,6 +1,7 @@
 package imageEditor.application;
 
 import imageEditor.formula.Formula;
+import imageEditor.formula.FormulaEngine;
 import imageEditor.io.ImageLoader;
 import imageEditor.io.ImageSaver;
 import imageEditor.model.FormulaFactory;
@@ -8,17 +9,17 @@ import imageEditor.model.ImageModel;
 import imageEditor.ui.ControlPanel;
 import imageEditor.ui.ControlPanelListener;
 import imageEditor.ui.FormulaChangeListener;
-import imageEditor.ui.ImageEditorFrame;
 import imageEditor.ui.ImagePreviewPanel;
 import imageEditor.validation.FormulaValidationListener;
 import imageEditor.validation.FormulaValidator;
 import imageEditor.validation.ImageDimensionValidator;
 import imageEditor.validation.ValidationResult;
-import imageEditor.formula.FormulaEngine;
 
 import java.awt.Color;
+import java.awt.image.BufferedImage;
 import java.io.File;
 import java.util.List;
+import java.util.Objects;
 
 public class ImageEditorController
         implements ControlPanelListener,
@@ -35,6 +36,8 @@ public class ImageEditorController
     private final ImageSaver imageSaver;
     private final FormulaFactory formulaFactory;
 
+    private boolean saveEnabled;
+
     public ImageEditorController(
             ControlPanel controlPanel,
             ImageModel imageModel,
@@ -46,68 +49,65 @@ public class ImageEditorController
             ImageSaver imageSaver,
             FormulaFactory formulaFactory) {
 
-        this.controlPanel = controlPanel;
-        this.imageModel = imageModel;
-        this.formulaValidator = formulaValidator;
-        this.dimensionValidator = dimensionValidator;
-        this.formulaEngine = formulaEngine;
-        this.previewPanel = previewPanel;
-        this.imageLoader = imageLoader;
-        this.imageSaver = imageSaver;
-        this.formulaFactory = formulaFactory;
-    }
+        this.controlPanel =
+                Objects.requireNonNull(
+                        controlPanel,
+                        "Control panel cannot be null."
+                );
 
-    public void createBackground(
-            int width,
-            int height,
-            Color color) {
-        // TODO
-    }
+        this.imageModel =
+                Objects.requireNonNull(
+                        imageModel,
+                        "Image model cannot be null."
+                );
 
-    public void loadImage(File file) {
-        // TODO
-    }
+        this.formulaValidator =
+                Objects.requireNonNull(
+                        formulaValidator,
+                        "Formula validator cannot be null."
+                );
 
-    public void addNewFormula() {
-        // TODO
-    }
+        this.dimensionValidator =
+                Objects.requireNonNull(
+                        dimensionValidator,
+                        "Dimension validator cannot be null."
+                );
 
-    public void removeFormula(int index) {
-        // TODO
-    }
+        this.formulaEngine =
+                Objects.requireNonNull(
+                        formulaEngine,
+                        "Formula engine cannot be null."
+                );
 
-    public void reorderFormula(
-            int oldIndex,
-            int newIndex) {
-        // TODO
-    }
+        this.previewPanel =
+                Objects.requireNonNull(
+                        previewPanel,
+                        "Preview panel cannot be null."
+                );
 
-    public void replaceFormula(
-            int index,
-            Formula formula) {
-        // TODO
-    }
+        this.imageLoader =
+                Objects.requireNonNull(
+                        imageLoader,
+                        "Image loader cannot be null."
+                );
 
-    public void validateCurrentFormulas() {
-        // TODO
-    }
+        this.imageSaver =
+                Objects.requireNonNull(
+                        imageSaver,
+                        "Image saver cannot be null."
+                );
 
-    @Override
-    public void formulasChanged(
-            List<Formula> formulas) {
-        // TODO
-    }
+        this.formulaFactory =
+                Objects.requireNonNull(
+                        formulaFactory,
+                        "Formula factory cannot be null."
+                );
 
-    @Override
-    public void formulasValid(
-            List<Formula> formulas) {
-        // TODO
-    }
+        this.saveEnabled = false;
 
-    @Override
-    public void formulasInvalid(
-            List<ValidationResult> results) {
-        // TODO
+        controlPanel.addControlListener(this);
+        controlPanel.addFormulaChangeListener(this);
+        formulaValidator.addListener(this);
     }
 
     @Override
@@ -115,40 +115,170 @@ public class ImageEditorController
             int width,
             int height,
             Color color) {
-        // TODO
+
+        ValidationResult result =
+                dimensionValidator.validate(
+                        width,
+                        height
+                );
+
+        if (!result.isValid()) {
+            saveEnabled = false;
+            controlPanel.setSaveEnabled(false);
+            controlPanel.showValidationError(result);
+            return;
+        }
+
+        imageModel.createBackground(
+                width,
+                height,
+                color
+        );
+
+        validateCurrentFormulas();
     }
 
     @Override
-    public void loadImageRequested(File file) {
-        // TODO
+    public void loadImageRequested(
+            File file) {
+
+        BufferedImage image =
+                imageLoader.load(file);
+
+        imageModel.setOriginalImage(image);
+
+        validateCurrentFormulas();
     }
 
     @Override
     public void addFormulaRequested() {
-        // TODO
+        addNewFormula();
     }
 
     @Override
-    public void removeFormulaRequested(int index) {
-        // TODO
+    public void removeFormulaRequested(
+            int index) {
+
+        controlPanel.removeFormulaRow(index);
     }
 
     @Override
     public void reorderFormulaRequested(
             int oldIndex,
             int newIndex) {
-        // TODO
+
+        controlPanel.reorderFormulaRow(
+                oldIndex,
+                newIndex
+        );
     }
 
     @Override
     public void replaceFormulaRequested(
             int index,
             Formula formula) {
-        // TODO
+
+        controlPanel.replaceFormulaRow(
+                index,
+                formula
+        );
     }
 
     @Override
-    public void saveImageRequested(File file) {
-        // TODO
+    public void saveImageRequested(
+            File file) {
+
+        if (!saveEnabled) {
+            return;
+        }
+
+        imageSaver.save(
+                imageModel.getPreviewImage(),
+                file
+        );
+    }
+
+    @Override
+    public void formulasChanged(
+            List<Formula> formulas) {
+
+        imageModel.replaceFormulas(formulas);
+        validateCurrentFormulas();
+    }
+
+    @Override
+    public void formulasValid(
+            List<Formula> formulas) {
+
+        if (imageModel.getOriginalImage() == null) {
+            saveEnabled = false;
+            controlPanel.setSaveEnabled(false);
+            return;
+        }
+
+        BufferedImage preview =
+                formulaEngine.applyFormulas(
+                        imageModel.getOriginalImage(),
+                        formulas
+                );
+
+        imageModel.updatePreview(preview);
+        previewPanel.updatePreview(preview);
+
+        saveEnabled = true;
+        controlPanel.setSaveEnabled(true);
+    }
+
+    @Override
+    public void formulasInvalid(
+            List<ValidationResult> results) {
+
+        saveEnabled = false;
+        controlPanel.setSaveEnabled(false);
+        controlPanel.highlightInvalidFormulas(results);
+    }
+
+    public void addNewFormula() {
+        if (imageModel.getOriginalImage() == null) {
+            return;
+        }
+
+        Formula formula =
+                formulaFactory.createDefaultFormula(
+                        imageModel.getImageWidth(),
+                        imageModel.getImageHeight()
+                );
+
+        controlPanel.addFormulaRow(formula);
+    }
+
+    public void removeFormula(int index) {
+        controlPanel.removeFormulaRow(index);
+    }
+
+    public void reorderFormula(
+            int oldIndex,
+            int newIndex) {
+
+        controlPanel.reorderFormulaRow(
+                oldIndex,
+                newIndex
+        );
+    }
+
+    public void replaceFormula(
+            int index,
+            Formula formula) {
+
+        controlPanel.replaceFormulaRow(
+                index,
+                formula
+        );
+    }
+
+    public void validateCurrentFormulas() {
+        formulaValidator.validateAll(
+                imageModel.getFormulas()
+        );
     }
 }

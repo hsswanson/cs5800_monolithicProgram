@@ -8,6 +8,8 @@ import imageEditor.formula.RangeBoundary;
 import imageEditor.symja.FormulaTranslator;
 import imageEditor.validation.ComparisonOperator;
 
+import java.util.Objects;
+
 public class FormulaFactory {
 
     private final ColorChannelFactory colorChannelFactory;
@@ -17,8 +19,17 @@ public class FormulaFactory {
             ColorChannelFactory colorChannelFactory,
             FormulaTranslator formulaTranslator) {
 
-        this.colorChannelFactory = colorChannelFactory;
-        this.formulaTranslator = formulaTranslator;
+        this.colorChannelFactory =
+                Objects.requireNonNull(
+                        colorChannelFactory,
+                        "Color channel factory cannot be null."
+                );
+
+        this.formulaTranslator =
+                Objects.requireNonNull(
+                        formulaTranslator,
+                        "Formula translator cannot be null."
+                );
     }
 
     public Formula createDefaultFormula(
@@ -31,11 +42,13 @@ public class FormulaFactory {
                         new RangeBoundary(
                                 "0",
                                 ComparisonOperator
-                                        .GREATER_THAN_OR_EQUAL
+                                        .GREATER_THAN_OR_EQUAL,
+                                formulaTranslator
                         ),
                         new RangeBoundary(
                                 "imageWidth",
-                                ComparisonOperator.LESS_THAN
+                                ComparisonOperator.LESS_THAN,
+                                formulaTranslator
                         )
                 );
 
@@ -45,11 +58,13 @@ public class FormulaFactory {
                         new RangeBoundary(
                                 "0",
                                 ComparisonOperator
-                                        .GREATER_THAN_OR_EQUAL
+                                        .GREATER_THAN_OR_EQUAL,
+                                formulaTranslator
                         ),
                         new RangeBoundary(
                                 "imageHeight",
-                                ComparisonOperator.LESS_THAN
+                                ComparisonOperator.LESS_THAN,
+                                formulaTranslator
                         )
                 );
 
