@@ -6,7 +6,6 @@ import imageEditor.formula.RangeBoundary;
 import imageEditor.symja.FormulaTranslator;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -111,7 +110,7 @@ public class FormulaValidator {
             ValidationResult result =
                     validate(formula);
 
-            if (!result.isValid()) {
+            if (!result.valid()) {
                 invalidResults.add(result);
             }
         }
@@ -134,19 +133,19 @@ public class FormulaValidator {
         ValidationResult result =
                 validateExpression(formula);
 
-        if (!result.isValid()) {
+        if (!result.valid()) {
             return result;
         }
 
         result = validateVariables(formula);
 
-        if (!result.isValid()) {
+        if (!result.valid()) {
             return result;
         }
 
         result = validateRanges(formula);
 
-        if (!result.isValid()) {
+        if (!result.valid()) {
             return result;
         }
 
@@ -227,7 +226,7 @@ public class FormulaValidator {
                         "x"
                 );
 
-        if (!result.isValid()) {
+        if (!result.valid()) {
             return result;
         }
 
@@ -269,7 +268,7 @@ public class FormulaValidator {
                         target
                 );
 
-        if (!lowerResult.isValid()) {
+        if (!lowerResult.valid()) {
             return lowerResult;
         }
 
@@ -281,7 +280,7 @@ public class FormulaValidator {
                         target
                 );
 
-        if (!upperResult.isValid()) {
+        if (!upperResult.valid()) {
             return upperResult;
         }
 

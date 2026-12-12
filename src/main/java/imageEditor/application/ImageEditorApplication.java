@@ -22,7 +22,7 @@ import javax.swing.SwingUtilities;
 
 public class ImageEditorApplication {
 
-    public static void main(String[] args) {
+    static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
             ImageEditorFrame frame = createFrame();
             frame.setVisible(true);

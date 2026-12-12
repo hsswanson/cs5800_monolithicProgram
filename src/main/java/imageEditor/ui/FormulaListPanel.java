@@ -166,7 +166,7 @@ public class FormulaListPanel extends JPanel {
 
         for (ValidationResult result : results) {
             Formula invalidFormula =
-                    result.getFormula();
+                    result.formula();
 
             for (FormulaRow row : formulaRows) {
                 if (row.getFormula() == invalidFormula) {

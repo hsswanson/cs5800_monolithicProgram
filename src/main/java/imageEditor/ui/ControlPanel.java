@@ -286,10 +286,10 @@ public class ControlPanel extends JPanel {
                 "Validation result cannot be null."
         );
 
-        validationErrorLabel.setText(result.getMessage());
+        validationErrorLabel.setText(result.message());
         validationErrorLabel.setVisible(true);
 
-        if (result.getTarget()
+        if (result.target()
                 == ValidationTarget.BACKGROUND_DIMENSIONS) {
 
             backgroundControls.showValidationError(result);

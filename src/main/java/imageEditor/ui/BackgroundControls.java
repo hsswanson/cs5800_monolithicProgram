@@ -199,7 +199,7 @@ public class BackgroundControls extends JPanel {
                 "Validation result cannot be null."
         );
 
-        validationErrorLabel.setText(result.getMessage());
+        validationErrorLabel.setText(result.message());
         validationErrorLabel.setVisible(true);
     }
 

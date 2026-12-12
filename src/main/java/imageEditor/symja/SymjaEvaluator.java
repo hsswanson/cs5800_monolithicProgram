@@ -88,9 +88,7 @@ public class SymjaEvaluator {
             String replacement =
                     Matcher.quoteReplacement(
                             "("
-                                    + Double.toString(
-                                    entry.getValue()
-                            )
+                                    + entry.getValue()
                                     + ")"
                     );
 

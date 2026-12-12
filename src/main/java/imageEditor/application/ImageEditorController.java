@@ -123,7 +123,7 @@ public class ImageEditorController
                         height
                 );
 
-        if (!result.isValid()) {
+        if (!result.valid()) {
             setSaveState(new SaveDisabledState());
             controlPanel.showValidationError(result);
             return;

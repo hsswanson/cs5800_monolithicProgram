@@ -42,10 +42,7 @@ class ImageEditorApplicationTest {
         frame = ImageEditorApplication.createFrame();
 
         assertNotNull(frame.getPreviewPanel());
-        assertTrue(
-                frame.getPreviewPanel()
-                        instanceof ImagePreviewPanel
-        );
+        assertInstanceOf(ImagePreviewPanel.class, frame.getPreviewPanel());
     }
 
     @Test
@@ -53,10 +50,7 @@ class ImageEditorApplicationTest {
         frame = ImageEditorApplication.createFrame();
 
         assertNotNull(frame.getControlPanel());
-        assertTrue(
-                frame.getControlPanel()
-                        instanceof ControlPanel
-        );
+        assertInstanceOf(ControlPanel.class, frame.getControlPanel());
     }
 
     @Test

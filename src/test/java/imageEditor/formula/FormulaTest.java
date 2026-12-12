@@ -119,35 +119,29 @@ class FormulaTest {
                     && value < maximum;
         }
     }
-    private static class StubFormulaTranslator
-            implements FormulaTranslator {
 
-        private final double result;
-
-        private StubFormulaTranslator(
-                double result) {
-            this.result = result;
-        }
+    private record StubFormulaTranslator(double result)
+                implements FormulaTranslator {
 
         @Override
-        public TranslatedExpression translate(
-                String expression) {
+            public TranslatedExpression translate(
+                    String expression) {
 
-            return new TranslatedExpression(expression, new SymjaEvaluator()) {
-                @Override
-                public double evaluate(
-                        EvaluationContext context) {
-                    return result;
-                }
-            };
-        }
+                return new TranslatedExpression(expression, new SymjaEvaluator()) {
+                    @Override
+                    public double evaluate(
+                            EvaluationContext context) {
+                        return result;
+                    }
+                };
+            }
 
-        @Override
-        public boolean isValid(
-                String expression) {
-            return true;
+            @Override
+            public boolean isValid(
+                    String expression) {
+                return true;
+            }
         }
-    }
     private static class AlwaysValidRange
             extends CoordinateRange {
 

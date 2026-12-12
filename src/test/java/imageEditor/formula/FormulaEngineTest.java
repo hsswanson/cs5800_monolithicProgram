@@ -633,51 +633,46 @@ class FormulaEngineTest {
         return image;
     }
 
-    private static class FunctionTranslator
-            implements FormulaTranslator {
+    private record FunctionTranslator(Map<String, Function<EvaluationContext, Double>> functions)
+                implements FormulaTranslator {
 
-        private final Map<
-                String,
-                Function<EvaluationContext, Double>
-                > functions;
+            private FunctionTranslator(
+                    Map<
+                            String,
+                            Function<EvaluationContext, Double>
+                            > functions) {
 
-        private FunctionTranslator(
-                Map<
-                        String,
-                        Function<EvaluationContext, Double>
-                        > functions) {
+                this.functions =
+                        new HashMap<>(functions);
+            }
 
-            this.functions =
-                    new HashMap<>(functions);
+            @Override
+            public TranslatedExpression translate(
+                    String expression) {
+
+                Function<
+                        EvaluationContext,
+                        Double
+                        > function =
+                        functions.get(expression);
+
+                return new TranslatedExpression(expression, new SymjaEvaluator()) {
+                    @Override
+                    public double evaluate(
+                            EvaluationContext context) {
+
+                        return function.apply(context);
+                    }
+                };
+            }
+
+            @Override
+            public boolean isValid(
+                    String expression) {
+
+                return functions.containsKey(expression);
+            }
         }
-
-        @Override
-        public TranslatedExpression translate(
-                String expression) {
-
-            Function<
-                    EvaluationContext,
-                    Double
-                    > function =
-                    functions.get(expression);
-
-            return new TranslatedExpression(expression, new SymjaEvaluator()) {
-                @Override
-                public double evaluate(
-                        EvaluationContext context) {
-
-                    return function.apply(context);
-                }
-            };
-        }
-
-        @Override
-        public boolean isValid(
-                String expression) {
-
-            return functions.containsKey(expression);
-        }
-    }
 
     private static class AlwaysValidRange
             extends CoordinateRange {

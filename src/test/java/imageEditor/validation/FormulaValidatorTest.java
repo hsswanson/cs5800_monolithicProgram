@@ -40,7 +40,7 @@ class FormulaValidatorTest {
         ValidationResult result =
                 validator.validate(formula);
 
-        assertTrue(result.isValid());
+        assertTrue(result.valid());
     }
 
     @Test
@@ -64,10 +64,10 @@ class FormulaValidatorTest {
         ValidationResult result =
                 validator.validate(formula);
 
-        assertFalse(result.isValid());
+        assertFalse(result.valid());
         assertEquals(
                 ValidationTarget.FORMULA_EXPRESSION,
-                result.getTarget()
+                result.target()
         );
     }
 
@@ -94,10 +94,10 @@ class FormulaValidatorTest {
         ValidationResult result =
                 validator.validate(formula);
 
-        assertFalse(result.isValid());
+        assertFalse(result.valid());
         assertEquals(
                 ValidationTarget.FORMULA_EXPRESSION,
-                result.getTarget()
+                result.target()
         );
     }
 
@@ -122,13 +122,13 @@ class FormulaValidatorTest {
         ValidationResult result =
                 validator.validateVariables(formula);
 
-        assertFalse(result.isValid());
+        assertFalse(result.valid());
         assertEquals(
                 ValidationTarget.FORMULA_VARIABLE,
-                result.getTarget()
+                result.target()
         );
         assertTrue(
-                result.getMessage().contains("purpleValue")
+                result.message().contains("purpleValue")
         );
     }
 
@@ -155,15 +155,12 @@ class FormulaValidatorTest {
         ValidationResult result =
                 validator.validateRanges(formula);
 
-        assertFalse(result.isValid());
+        assertFalse(result.valid());
         assertEquals(
                 ValidationTarget.X_RANGE,
-                result.getTarget()
+                result.target()
         );
-        assertTrue(
-                result.getInvalidRange()
-                        == formula.getXRange()
-        );
+        assertSame(result.invalidRange(), formula.getXRange());
     }
 
     @Test
@@ -189,15 +186,12 @@ class FormulaValidatorTest {
         ValidationResult result =
                 validator.validateRanges(formula);
 
-        assertFalse(result.isValid());
+        assertFalse(result.valid());
         assertEquals(
                 ValidationTarget.Y_RANGE,
-                result.getTarget()
+                result.target()
         );
-        assertTrue(
-                result.getInvalidRange()
-                        == formula.getYRange()
-        );
+        assertSame(result.invalidRange(), formula.getYRange());
     }
 
     @Test
@@ -221,13 +215,13 @@ class FormulaValidatorTest {
         ValidationResult result =
                 validator.validateRanges(formula);
 
-        assertFalse(result.isValid());
+        assertFalse(result.valid());
         assertEquals(
                 ValidationTarget.RANGE_VARIABLE,
-                result.getTarget()
+                result.target()
         );
         assertTrue(
-                result.getMessage()
+                result.message()
                         .contains("unknownWidth")
         );
     }
@@ -253,7 +247,7 @@ class FormulaValidatorTest {
         ValidationResult result =
                 validator.validate(formula);
 
-        assertTrue(result.isValid());
+        assertTrue(result.valid());
     }
 
     @Test
@@ -385,7 +379,7 @@ class FormulaValidatorTest {
         ValidationResult result =
                 validator.validate(formula);
 
-        assertTrue(result.isValid());
+        assertTrue(result.valid());
     }
 
     @Test
@@ -437,12 +431,12 @@ class FormulaValidatorTest {
 
         assertSame(
                 firstInvalidFormula,
-                listener.invalidResults.get(0).getFormula()
+                listener.invalidResults.get(0).formula()
         );
 
         assertSame(
                 secondInvalidFormula,
-                listener.invalidResults.get(1).getFormula()
+                listener.invalidResults.get(1).formula()
         );
     }
 

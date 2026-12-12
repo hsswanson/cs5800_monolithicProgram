@@ -15,7 +15,7 @@ class ImageDimensionValidatorTest {
         ValidationResult result =
                 validator.validate(800, 600);
 
-        assertTrue(result.isValid());
+        assertTrue(result.valid());
     }
 
     @Test
@@ -23,7 +23,7 @@ class ImageDimensionValidatorTest {
         ValidationResult result =
                 validator.validate(0, 600);
 
-        assertFalse(result.isValid());
+        assertFalse(result.valid());
     }
 
     @Test
@@ -31,7 +31,7 @@ class ImageDimensionValidatorTest {
         ValidationResult result =
                 validator.validate(800, 0);
 
-        assertFalse(result.isValid());
+        assertFalse(result.valid());
     }
 
     @Test
@@ -39,7 +39,7 @@ class ImageDimensionValidatorTest {
         ValidationResult result =
                 validator.validate(-800, 600);
 
-        assertFalse(result.isValid());
+        assertFalse(result.valid());
     }
 
     @Test
@@ -47,6 +47,6 @@ class ImageDimensionValidatorTest {
         ValidationResult result =
                 validator.validate(800, -600);
 
-        assertFalse(result.isValid());
+        assertFalse(result.valid());
     }
 }

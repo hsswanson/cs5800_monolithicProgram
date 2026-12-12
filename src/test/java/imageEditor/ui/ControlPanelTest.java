@@ -15,8 +15,7 @@ import imageEditor.symja.SymjaFormulaTranslator;
 
 import org.junit.jupiter.api.Test;
 
-import javax.swing.JButton;
-import javax.swing.JLabel;
+import javax.swing.*;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.Color;
@@ -198,7 +197,7 @@ class ControlPanelTest {
     void controlPanelIsSwingPanel() {
         ControlPanel controlPanel = createControlPanel();
 
-        assertTrue(controlPanel instanceof javax.swing.JPanel);
+        assertInstanceOf(JPanel.class, controlPanel);
     }
 
     @Test
